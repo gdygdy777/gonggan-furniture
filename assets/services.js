@@ -234,6 +234,14 @@ window.v3Seo = function (o) {
   return true;
 };
 
+/* 지금 화면의 이름. /start/ 처럼 폴더로 끝나는 주소는 폴더 이름(start)으로 — 그냥 두면 홈(index.html)과 섞인다 */
+function v3PageName() {
+  var seg = location.pathname.split('/');
+  var last = seg.pop();
+  if (!last || (last === 'index.html' && seg.length > 1 && seg[seg.length - 1] === 'start')) { var dir = seg.pop(); return dir ? decodeURIComponent(dir) : 'index.html'; }
+  return decodeURIComponent(last);
+}
+
 /* ── 어디서 들어왔는지 ─────────────────────────────────────────
    문의가 어느 경로(네이버 검색 · 블로그 · 광고 링크 등)에서 왔는지 알기 위한 기록. 이 브라우저 안에만 두었다가 문의를 접수할 때 함께 보낸다.
    남기는 것: 경로 이름, 들어온 사이트의 주소 이름(예: search.naver.com), 광고 링크 표시(utm), 처음 본 화면, 날짜.
@@ -259,7 +267,7 @@ window.v3Seo = function (o) {
   } catch (e) {}
   if (host || utm.source || !saved) {
     var d = new Date(), page = '';
-    try { page = decodeURIComponent(location.pathname.split('/').pop() || 'index.html'); } catch (e) {}
+    try { page = v3PageName(); } catch (e) {}
     saved = { t: Date.now(), ch: label(host, utm) || '직접 방문 · 알 수 없음', ref: host, land: page, day: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) };
     if (utm.source) saved.utm = utm;
     try { localStorage.setItem(K, JSON.stringify(saved)); } catch (e) {}
@@ -274,7 +282,7 @@ window.v3Seo = function (o) {
    phone_click 전화 누름 / kakao_click 카카오톡 누름 / quote_step 견적 단계 넘어감 / generate_lead 문의 접수됨 */
 window.v3Track = function (name, params) {
   try {
-    var p = Object.assign({ screen: decodeURIComponent(location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') }, params || {});
+    var p = Object.assign({ screen: v3PageName().replace(/\.html$/, '') }, params || {});
     (window.v3Events = window.v3Events || []).push([name, p]);
     if (typeof window.gtag === 'function') window.gtag('event', name, p);
   } catch (e) {}
