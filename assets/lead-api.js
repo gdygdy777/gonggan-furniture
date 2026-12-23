@@ -116,26 +116,36 @@
   (document.body || document.documentElement).appendChild(trap);
   function bot() { return !!trap.value || Date.now() - T0 < 3000; }
 
+  var TRIES = {};
   window.v3SubmitLead = function (payload, files) {
     files = files || [];
     if (live() && bot()) return Promise.resolve({ ok: true, mock: true, blocked: true, where: null, photosSent: 0, photosFailed: 0 });
     if (!live()) {
       return new Promise(function (res) { setTimeout(function () { res({ ok: true, mock: true, where: null, photosSent: files.length, photosFailed: 0 }); }, 500); });
     }
-    var folder = rid(), p = Object.assign({}, payload);
+    /* 저장은 됐는데 답만 끊긴 경우, '다시 접수하기'를 눌러도 같은 문의가 두 번 들어가지 않게 한다.
+       같은 내용의 재시도는 같은 번호(id)·같은 사진 폴더를 다시 쓴다. 이미 들어가 있으면(409) 성공으로 본다. */
+    var tkey = JSON.stringify([payload.kind, payload.name, payload.phone, payload.area, payload.memo, payload.answers, payload.picked, files.length]);
+    var T = TRIES[tkey] || (TRIES[tkey] = { id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : '', folder: rid(), paths: {} });
+    var folder = T.folder, p = Object.assign({}, payload);
     /* 어디서 들어왔는지 — 표를 고치지 않으려고 answers 안에 _src 로 넣는다 (밑줄로 시작하는 것은 고객의 답이 아님) */
     try { if (window.v3Src) p.answers = Object.assign({}, p.answers, { _src: window.v3Src() }); } catch (e) {}
     p.phone = window.v3Phone(p.phone) || String(p.phone || '').replace(/[^0-9]/g, '');
     return Promise.all(files.map(shrink)).then(function (blobs) {
-      blobs = blobs.filter(Boolean);
-      return Promise.all(blobs.map(function (b, i) { return upload(b, folder, i + 1); }));
+      /* 지난 시도에서 이미 올라간 사진은 다시 올리지 않는다 */
+      return Promise.all(blobs.map(function (b, i) {
+        if (!b) return null;
+        if (T.paths[i]) return T.paths[i];
+        return upload(b, folder, i + 1).then(function (path) { if (path) T.paths[i] = path; return path; });
+      }));
     }).then(function (paths) {
       var okp = paths.filter(Boolean);
       p.photos = okp;
       var row = {};
+      if (T.id) row.id = T.id;
       ['kind','work_type','name','phone','area','housing','when_wanted','budget','reply_by','memo','answers','picked','photos','agree_collect','agree_share','agree_marketing','page'].forEach(function (k) { if (p[k] !== undefined && p[k] !== '') row[k] = p[k]; });
       return post('leads', row).then(function (r) {
-        if (r.ok) return { ok: true, where: 'leads' };
+        if (r.ok || (T.id && r.status === 409 && r.code === '23505')) return { ok: true, where: 'leads' };
         /* 새 표나 칸이 아직 없을 때만 지금 쓰는 표로 돌린다. 값이 규칙에 안 맞아 거절된 것(글자 수 등)은 돌리지 않고 실패로 알린다 */
         /* 도배 방지에 걸린 것(P0001)은 옛 표로 돌리지 않고 실패로 알린다 */
         if (r.code === 'P0001') return { ok: false, where: null, status: 429 };

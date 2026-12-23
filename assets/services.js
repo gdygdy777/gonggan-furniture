@@ -165,7 +165,12 @@ window.v3Cart = {
     return a.filter(function (x) {
       if (!x || typeof x !== 'object') return false;
       if (x.k === 'sink') return !P || P.some(function (p) { return p.id === x.id; });
-      if (x.k === 'kit') return !K || !!K[x.i];
+      if (x.k === 'kit') {
+        if (!K) return true;
+        /* 주방기기는 가격표의 순서(i)와 함께 모델 이름(m)을 적어 둔다. 가격표 순서가 바뀌면 이름으로 다시 찾는다 — 다른 제품으로 둔갑하지 않게 */
+        if (x.m && (!K[x.i] || K[x.i].model !== x.m)) { var j = -1; K.forEach(function (k, n) { if (j < 0 && k.model === x.m) j = n; }); if (j < 0) return false; x.i = j; }
+        return !!K[x.i];
+      }
       return false;
     });
   },
@@ -179,7 +184,7 @@ window.v3Cart = {
   },
   removeAt: function (n) { var a = this.get(); a.splice(n, 1); this.set(a); },
   hasKit: function (i) { return this.get().some(function (x) { return x.k === 'kit' && x.i === i; }); },
-  toggleKit: function (i) { var a = this.get(), n = -1; a.forEach(function (x, j) { if (x.k === 'kit' && x.i === i) n = j; }); if (n > -1) a.splice(n, 1); else a.push({k:'kit', i:i}); var ok = this.set(a); return n < 0 && ok; },
+  toggleKit: function (i) { var a = this.get(), n = -1; a.forEach(function (x, j) { if (x.k === 'kit' && x.i === i) n = j; }); if (n > -1) a.splice(n, 1); else a.push({k:'kit', i:i, m: ((window.GG_KITCHEN || [])[i] || {}).model || ''}); var ok = this.set(a); return n < 0 && ok; },
   /* 화면에 보여줄 줄: [{title, subs:[…], price}] — products.js · kitchen.js 가 먼저 불려 있어야 한다 */
   lines: function () {
     var P = window.GG_PRODUCTS || [], K = window.GG_KITCHEN || [];

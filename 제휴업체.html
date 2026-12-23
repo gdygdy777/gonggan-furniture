@@ -107,7 +107,7 @@
       if (!res.ok) {
         btn.disabled = false; btn.textContent = '다시 신청하기';
         var f = document.createElement('div'); f.id = 'p-fail'; f.setAttribute('role', 'alert'); f.style.cssText = 'margin-top:14px;padding:14px;border-radius:10px;background:var(--red-wash);font-size:14px';
-        f.innerHTML = '<b style="display:block;color:var(--red-press);font-size:15px">접수하지 못했습니다</b><p style="margin-top:4px">다시 눌러 보시고, 계속 안 되면 전화(010-8726-8288)나 카카오톡으로 알려주세요.</p>'; btn.insertAdjacentElement('afterend', f); return;
+        f.innerHTML = '<b style="display:block;color:var(--red-press);font-size:15px">접수하지 못했습니다</b><p style="margin-top:4px">' + (res.status === 429 ? '같은 번호로 짧은 시간에 여러 번 접수되어 잠시 막아 두었습니다. 10분쯤 뒤에 다시 해 보시거나 전화(010-8726-8288)로 알려주세요.' : '다시 눌러 보시고, 계속 안 되면 전화(010-8726-8288)나 카카오톡으로 알려주세요.') + '</p>'; btn.insertAdjacentElement('afterend', f); return;
       }
       $('form').innerHTML = '<div class="amt" style="margin:0;padding:0;border:0"><b style="font-size:18px">신청을 받았습니다</b></div><p>' + biz + ' · ' + works.join(', ') + '</p><p>내용을 확인하고 남겨주신 번호로 연락드리겠습니다.</p>';
       $('apply').scrollIntoView({block:'start'});
