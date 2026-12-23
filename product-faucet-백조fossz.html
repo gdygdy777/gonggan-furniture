@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XC90QGWDSR"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());if(/(^|\.)gongganlab\.co\.kr$/.test(location.hostname))gtag('config','G-XC90QGWDSR');</script>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="공간가구연구소">
+<title>백조 FOSS-Z | 수전 | 공간가구연구소</title>
+<meta name="description" content="백조 FOSS-Z 수전. 싱크볼을 교체할 때 함께 시공합니다. 사진과 추가 금액을 확인하세요. 서울·경기 방문 시공.">
+<meta name="keywords" content="싱크대 교체, 싱크볼 교체, 사각싱크볼, 수전 교체, 냉장고장 리폼, 주방 리모델링, 씽크볼 견적, 서울 경기 싱크대">
+<meta property="og:title" content="백조 FOSS-Z — 공간가구연구소">
+<meta property="og:description" content="백조 FOSS-Z 수전. 싱크볼을 교체할 때 함께 시공합니다. 사진과 추가 금액을 확인하세요. 서울·경기 방문 시공.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공간가구연구소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://gongganlab.co.kr/assets/og/product-faucet-%EB%B0%B1%EC%A1%B0fossz.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="600">
+<meta property="og:url" content="https://gongganlab.co.kr/product-faucet-%EB%B0%B1%EC%A1%B0fossz.html">
+<link rel="canonical" href="https://gongganlab.co.kr/product-faucet-%EB%B0%B1%EC%A1%B0fossz.html">
+<meta name="naver-site-verification" content="c75818219b105a0e6c8f85a0a86f5da44c4e34f4" />
+<link rel="preload" href="assets/fonts/pretendard-v3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/pretendard-v3.css">
+<link rel="stylesheet" href="assets/v3.css">
+</head>
+<body class="has-cta" data-page="price" data-top="back" data-title="씽크대 견적" data-back="씽크대견적.html" data-tab="off" data-id="faucet-백조fossz">
+
+<main class="page" id="main"><div class="d-body"><span class="kind">백조</span><h1>FOSS-Z</h1><p>백조 FOSS-Z 수전. 싱크볼을 교체할 때 함께 시공합니다. 사진과 추가 금액을 확인하세요. 서울·경기 방문 시공.</p></div></main>
+
+<div class="cta-bar"><div class="cta-bar-in tot">
+  <div class="tt"><span>예상 금액</span><b id="total"></b></div>
+  <a class="btn" id="ask" href="상담문의.html">이 제품으로 견적 문의</a>
+</div></div>
+
+<script src="데이터/products.js"></script>
+<script src="assets/services.js"></script>
+<script src="assets/img-m.js"></script>
+<script src="assets/v3.js"></script>
+<script>
+(function(){
+  var ALL = window.GG_PRODUCTS || [], M = window.GG_META || {};
+  var own = document.body.dataset.id, qs = new URLSearchParams(location.search), id = own || qs.get('id'), want = qs.get('faucet');
+  var sinks = ALL.filter(function(p){ return p.cat === 'sink'; });
+  var fp = ALL.filter(function(x){ return x.cat === 'faucet' && x.id === id; })[0];
+  var p = sinks.filter(function(x){ return x.id === id; })[0] || sinks[0];
+  /* 없어진 제품 번호로 들어오면 엉뚱한 제품 대신 제품 목록으로 보낸다 */
+  if (id ? !fp && p.id !== id : window.V3_PRODUCT_PAGES) { location.replace('씽크대견적.html' + (id && id.indexOf('faucet') === 0 ? '?cat=faucet' : '')); return; }
+  /* 예전 주소(?id=)로 들어오면 그 제품의 파일로 넘긴다. 고른 수전 · 광고 표시 같은 나머지 주소는 그대로 붙인다 */
+  if (!own && (window.V3_PRODUCT_PAGES || []).indexOf(id) > -1) {
+    qs.delete('id'); var rest = qs.toString();
+    location.replace(v3ProductUrl(id) + (rest ? '?' + rest : '') + location.hash); return;
+  }
+  function pageUrl(x){ return own ? v3Abs(decodeURIComponent(v3ProductUrl(x))) : v3Abs('제품상세.html', '?id=' + encodeURIComponent(x)); }
+  /* 절수 페달은 수전을 바꾸는 것이 아니라 더하는 것이라 수전 목록에서 빼고 추가 시공으로 둔다 (지금 사이트와 같은 방식) */
+  var faucets = ALL.filter(function(x){ return x.cat === 'faucet' && x.id !== 'faucet-하츠페달'; });
+  var pedal = ALL.filter(function(x){ return x.id === 'faucet-하츠페달'; })[0];
+  var G = window.GG_SERVICES || {}, add = {pedal:false, sand:false, crack:false, uv:false, sil:false}, sandLen = 4, uvLen = 4;
+  var R = '', SIZE = {small:'소형', mid:'중형', large:'대형'};
+  /* 수전 화면에서 고르고 넘어온 수전이 있으면 그것을 골라 둔다 (절수 페달은 추가 시공으로) */
+  var fa = faucets.filter(function(f){ return f.id === want; })[0] || faucets[0], drain = p.drain ? p.drain[0] : '';
+  if (pedal && want === pedal.id) add.pedal = true;
+  function won(n){ return n.toLocaleString('ko-KR') + '원'; }
+  if (fp) { faucetPage(fp); return; }
+  document.title = p.name + ' | 싱크볼 | 공간가구연구소';
+  /* 검색엔진용: 제품별 대표 주소 · 설명 · 가격 정보 (문구는 지금 사이트의 것 그대로) */
+  (function(){
+    var url = pageUrl(p.id), img = location.origin + location.pathname.replace(/[^/]*$/, '') + R + p.img;
+    var desc = p.name + ' 교체' + (p.price ? ' ' + won(p.price) : '') + ' — 철거·폐기물·시공비 포함가. 서울·경기 방문 시공. 규격·구성·실제 시공사례 확인.';
+    var prod = { '@context': 'https://schema.org/', '@type': 'Product', name: p.name, image: [img], description: desc, brand: { '@type': 'Brand', name: p.brand || '공간가구연구소' }, sku: p.id, category: '주방 싱크볼', url: url };
+    if (p.price) prod.offers = { '@type': 'Offer', priceCurrency: 'KRW', price: p.price, availability: 'https://schema.org/InStock', url: url, seller: { '@type': 'Organization', name: '공간가구연구소' }, areaServed: '서울·경기' };
+    v3Seo({ url: url, title: p.name + ' — 공간가구연구소', desc: desc, image: own ? '' : img, ld: p.price ? [prod] : [], crumbs: [['싱크볼 견적', v3Abs('씽크대견적.html')], [p.name, url]] });
+  })();
+
+  var spec = [['크기 구분', SIZE[p.size] || ''], ['볼 크기', p.bowl], ['타공 크기', p.taphole], ['엠보', p.embo ? '있음' : '없음'], ['코팅', p.coating ? '있음' : '없음'], ['구성', p.config]]
+    .filter(function(r){ return r[1]; });
+
+  var grades = []; faucets.forEach(function(f){ if (grades.indexOf(f.grade) < 0) grades.push(f.grade); });
+  var fh = grades.map(function(g){
+    return '<p class="gh">' + g + '</p>' + faucets.filter(function(f){ return f.grade === g; }).map(function(f){
+      return '<button class="opt" role="radio" aria-checked="' + (f === fa ? 'true' : 'false') + '" data-id="' + f.id + '"><span class="rd"></span>' +
+        '<span class="nm"><b>' + f.name + '</b></span><span class="ap">' + (f.addPrice ? '+' + won(f.addPrice) : '기본 포함') + '</span></button>';
+    }).join('');
+  }).join('');
+
+  var h = '<div class="d-wrap"><div><div class="p-hero">' + v3Pic(p.img, 'alt="' + p.name + '"') + '</div></div>' +
+    '<div class="d-side"><div class="d-body"><span class="kind">' + p.brand + '</span><h1>' + p.model + '</h1>' +
+    '<p class="p-price">' + (p.price ? won(p.price) : '상담 문의') + '<small>' + (M.priceNote ? '철거 · 폐기물 · 시공비 포함' : '') + '</small></p>' +
+    '<p class="inc"><b>기본 포함</b> ' + (M.baseInclude || '') + '</p>' +
+    '<dl class="sum">' + spec.map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' +
+    (p.drain ? '<div class="fld"><span class="lab">배수구 방향</span><div class="chips" id="drain">' + p.drain.map(function(d, i){ return '<button class="chip" role="radio" aria-checked="' + (i ? 'false' : 'true') + '">' + d + '</button>'; }).join('') + '</div></div>' : '') +
+    '<div class="p-side-total"><span>예상 금액</span><b id="total2"></b></div>' +
+    '<div class="d-acts"><a class="btn" id="ask2" href="상담문의.html">이 제품으로 견적 문의</a><button class="btn-line only-pc" data-add>내 견적에 담기</button></div></div></div></div>' +
+    '<section class="d-sec"><h2>수전 선택</h2><p class="hint" style="margin:-8px 0 14px;font-size:14px;color:var(--sub)">' + (M.faucetNote || '') + '</p><div class="fopts" role="radiogroup" id="fopts">' + fh + '</div></section>';
+
+  /* 함께 하는 시공 */
+  function aopt(k, name, desc, price, len){
+    return '<div class="aopt" data-k="' + k + '"><button class="opt" role="checkbox" aria-checked="false"><span class="ck"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>' +
+      '<span class="nm"><b>' + name + '</b><span class="s">' + desc + '</span></span><span class="ap">+' + won(price) + '</span></button>' +
+      (len ? '<label class="len" hidden><span>상판 길이 (대략)</span><select class="sel">' + [4,5,6,7,8].map(function(m){ return '<option value="' + m + '">약 ' + m + 'm</option>'; }).join('') + '</select></label>' : '') + '</div>';
+  }
+  var ah = '';
+  if (pedal) ah += aopt('pedal', '절수 페달', pedal.name + ' · 발로 밟아 물을 틀고 잠급니다', pedal.addPrice);
+  if (G.sanding) ah += aopt('sand', '상판 연마 광택', '잔스크래치와 착색을 갈아내 광택을 되살립니다', G.sanding.base, true);
+  if (G.crack) ah += aopt('crack', '크랙 보수', '연마 광택과 함께 할 때의 금액입니다', G.crack.addPrice);
+  if (G.uv) ah += aopt('uv', '상판 UV 코팅', '투명 코팅층으로 광택을 살리고 표면을 보호합니다', G.uv.base, true);
+  if (G.silicone) ah += aopt('sil', '실리콘 재시공', '양에 따라 금액이 달라질 수 있습니다', G.silicone.addPrice);
+  if (ah) h += '<section class="d-sec"><h2>함께 하는 시공</h2><p class="a-hint">싱크볼을 바꾸는 날 같이 할 수 있습니다. 필요한 것만 고르세요.</p><div class="aopts" id="aopts">' + ah + '</div>' +
+    '<p class="a-fine">상판 길이는 대략으로 고르시면 됩니다. 최종 금액은 현장 실측 후 정합니다. <a href="대리석케어.html" style="text-decoration:underline;text-underline-offset:3px">상판 관리 자세히 보기</a></p></section>';
+
+  h += '<section class="d-sec" style="padding-top:20px"><button class="btn-line" data-add style="width:100%">지금 고른 구성을 내 견적에 담기</button><a class="btn-line" id="goEst" href="내견적.html" style="margin-top:8px" hidden>내 견적 보기</a></section>';
+
+  if (p.detailImgs && p.detailImgs.length) {
+    h += '<section class="d-sec"><h2>제품 상세</h2><button class="btn-line" id="showD" style="width:100%">상세 이미지 ' + p.detailImgs.length + '장 펼쳐 보기</button><div class="dimgs" id="dimgs" hidden></div></section>';
+  }
+  h += '';
+  document.getElementById('main').innerHTML = h;
+
+  /* 수전 한 개의 화면. 수전만 따로 시공하지 않으므로 문의 대신 함께 할 싱크볼을 고르게 한다 */
+  function faucetPage(f){
+    var isPedal = pedal && f.id === pedal.id, amt = f.addPrice ? '+' + won(f.addPrice) : '추가 금액 없음';
+    var to = '씽크대견적.html?cat=sink&faucet=' + encodeURIComponent(f.id);
+    var url = pageUrl(f.id);
+    document.title = f.name + ' | 수전 | 공간가구연구소';
+    v3Seo({ url: url, title: f.name + ' — 공간가구연구소', image: own ? '' : location.origin + location.pathname.replace(/[^/]*$/, '') + R + f.img,
+      desc: f.name + (isPedal ? ' 추가 ' : ' 수전 ') + amt + '. 싱크볼 교체할 때 함께 시공합니다. 서울·경기 방문 시공.',
+      crumbs: [['수전', v3Abs('씽크대견적.html', '?cat=faucet')], [f.name, url]] });
+    document.getElementById('main').innerHTML = '<div class="d-wrap"><div><div class="p-hero">' + v3Pic(f.img, 'alt="' + f.name + '"') + '</div></div>' +
+      '<div class="d-side"><div class="d-body"><span class="kind">' + f.brand + '</span><h1>' + f.model + '</h1>' +
+      '<p class="p-price">' + amt + '<small>' + (isPedal ? '싱크볼 시공 금액에 더해지는 금액' : f.addPrice ? '기본 수전에서 더해지는 금액' : '싱크볼 시공에 기본 포함') + '</small></p>' +
+      '<p class="inc"><b>싱크볼을 시공할 때 고르는 선택 사항입니다.</b> 수전만 따로 시공하지는 않습니다.</p>' +
+      '<div class="d-acts"><a class="btn" href="' + to + '">함께 할 싱크볼 고르기</a></div></div></div></div>' +
+      (f.detailImgs && f.detailImgs.length ? '<section class="d-sec"><h2>제품 상세</h2><div class="dimgs">' + f.detailImgs.map(function(s, i){ return '<img src="' + R + s + '" alt="' + f.name + ' 상세 ' + (i + 1) + '" loading="lazy">'; }).join('') + '</div></section>' : '') +
+      '<section class="d-sec"><a class="btn-line" style="width:100%" href="씽크대견적.html?cat=faucet">다른 수전 보기</a></section>';
+    document.querySelector('.cta-bar .tt span').textContent = '추가 금액';
+    document.getElementById('total').textContent = f.addPrice ? amt : '기본 포함';
+    var ask = document.getElementById('ask'); ask.href = to; ask.textContent = '함께 할 싱크볼 고르기';
+  }
+
+  function code(){
+    var c = [];
+    if (add.pedal) c.push('pedal');
+    if (add.sand) c.push('sand:' + sandLen);
+    if (add.sand && add.crack) c.push('crack');
+    if (add.uv) c.push('uv:' + uvLen);
+    if (add.sil) c.push('sil');
+    return c.join(',');
+  }
+  function sync(){
+    var cd = code(), ex = v3Addons(cd);
+    var t = p.price ? won(p.price + (fa.addPrice || 0) + ex.sum) : '상담 문의';
+    document.getElementById('total').textContent = t;
+    var t2 = document.getElementById('total2'); if (t2) t2.textContent = t;
+    var url = '상담문의.html?type=part&product=' + encodeURIComponent(p.id) + '&faucet=' + encodeURIComponent(fa.id) + (drain ? '&drain=' + encodeURIComponent(drain) : '') + (cd ? '&add=' + cd : '');
+    document.getElementById('ask').href = url; document.getElementById('ask2').href = url;
+    document.querySelectorAll('#aopts .aopt').forEach(function(el){
+      var k = el.dataset.k, b = el.querySelector('.opt'), ln = el.querySelector('.len');
+      if (k === 'crack') { b.disabled = !add.sand; if (!add.sand) add.crack = false; }
+      el.classList.toggle('on', !!add[k]); b.setAttribute('aria-checked', add[k] ? 'true' : 'false');
+      if (ln) ln.hidden = !add[k];
+      if (k === 'sand') el.querySelector('.ap').textContent = '+' + won(v3LenPrice('sanding', add.sand ? sandLen : 4));
+      if (k === 'uv') el.querySelector('.ap').textContent = '+' + won(v3LenPrice('uv', add.uv ? uvLen : 4));
+    });
+  }
+  document.querySelectorAll('#aopts .aopt').forEach(function(el){
+    var k = el.dataset.k, s = el.querySelector('select');
+    el.querySelector('.opt').addEventListener('click', function(){ add[k] = !add[k]; sync(); });
+    if (s) s.addEventListener('change', function(){ if (k === 'sand') sandLen = +s.value; else uvLen = +s.value; sync(); });
+  });
+  document.querySelectorAll('#fopts .opt').forEach(function(b){
+    b.addEventListener('click', function(){
+      fa = faucets.filter(function(f){ return f.id === b.dataset.id; })[0];
+      document.querySelectorAll('#fopts .opt').forEach(function(x){ x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      sync();
+    });
+  });
+  document.querySelectorAll('[data-add]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var saved = v3Cart.add({k:'sink', id:p.id, faucet:fa.id, drain:drain, add:code()});
+      /* 사생활 보호 모드처럼 휴대폰에 담아 둘 수 없을 때는 담았다고 하지 않고 바로 상담으로 안내한다 */
+      if (!saved) { document.querySelectorAll('[data-add]').forEach(function(x){ x.textContent = '이 브라우저에서는 담아 둘 수 없어요'; x.disabled = true; }); return; }
+      document.querySelectorAll('[data-add]').forEach(function(x){ x.textContent = '담았습니다 (내 견적 ' + v3Cart.get().length + '개)'; });
+      document.getElementById('goEst').hidden = false;
+    });
+  });
+  var dr = document.getElementById('drain');
+  if (dr) dr.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click', function(){ drain = c.textContent; dr.querySelectorAll('.chip').forEach(function(x){ x.setAttribute('aria-checked', x === c ? 'true' : 'false'); }); sync(); });
+  });
+  var sd = document.getElementById('showD');
+  if (sd) sd.addEventListener('click', function(){
+    var d = document.getElementById('dimgs');
+    d.innerHTML = p.detailImgs.map(function(s, i){ return '<img src="' + R + s + '" alt="' + p.name + ' 상세 ' + (i + 1) + '" loading="lazy">'; }).join('');
+    d.hidden = false; sd.hidden = true;
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+
+<link rel="icon" type="image/png" href="img/favicon.png">
+<title>문의 관리 | 공간가구연구소</title>
+<link rel="preload" href="assets/fonts/pretendard-v3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/pretendard-v3.css">
+<link rel="stylesheet" href="assets/v3.css">
+<style>
+/* 관리자 화면 전용 — 고객 화면과 섞이지 않게 이 파일 안에만 둔다 */
+body{background:var(--wash)}
+.ad-top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.ad-top-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:6px;height:56px;padding:0 16px}
+.ad-top b{font-size:16px;font-weight:700;margin-right:14px;white-space:nowrap}
+.ad-top button{height:36px;padding:0 12px;border-radius:var(--r-s);font-size:14.5px;font-weight:500;color:var(--sub)}
+.ad-top button[aria-selected="true"]{background:var(--ink);color:#fff;font-weight:600}
+.ad-top a{margin-left:auto;padding:12px 0;font-size:13.5px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+@media (max-width:379px){ .ad-top b{display:none} .ad-top button{padding:0 9px;font-size:14px} }
+.ad{max-width:1120px;margin:0 auto;padding:20px 16px 80px}
+.ad h1{font-size:22px;font-weight:700;letter-spacing:-0.03em}
+.ad .cap{font-size:14px;color:var(--sub);margin-top:2px}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
+.stat button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);padding:14px 16px}
+.stat button[aria-pressed="true"]{border-color:var(--ink)}
+.stat span{display:block;font-size:13px;color:var(--sub)}
+.srcs{margin-top:12px;font-size:13.5px;line-height:1.7;color:var(--sub)}
+.srcs b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.warn{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:14px 16px;border-radius:var(--r-m);background:var(--red-wash);font-size:14.5px}
+.warn[hidden]{display:none}
+.warn button{flex:none;height:36px;padding:0 14px;border-radius:var(--r-s);background:var(--red);color:#fff;font-size:14px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.bar .sp{flex:1}
+.bar .btn-line{height:38px;font-size:14px;padding:0 14px}
+.list{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
+.lrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lrow:hover{background:#FAFAFB}
+.lrow[aria-current="true"]{background:var(--red-wash)}
+.lrow .nm{font-size:15.5px;font-weight:600}
+.lrow .ty{font-size:14px;color:var(--body)}
+.lrow .mt{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.lrow .st{justify-self:end;align-self:start}
+.badge{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;font-size:12.5px;font-weight:600;background:var(--wash);color:var(--body);white-space:nowrap}
+.late{color:var(--red-press);font-weight:600}
+.cp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cp .btn-line{height:44px;font-size:14px;padding:0 8px}
+.badge.new{background:var(--red);color:#fff}
+.badge.done{background:#fff;border:1px solid var(--line);color:var(--sub)}
+.badge.exp{background:var(--red-wash);color:var(--red-press)}
+.empty{background:#fff}
+.det{background:#fff;border:1px solid var(--line);border-radius:var(--r-m);padding:20px 18px;margin-top:12px}
+.det[hidden]{display:none}
+.det h2{font-size:18px;font-weight:700}
+.det .sum{margin-top:14px}
+.det .sum dt{width:92px}
+.det .fld{margin-top:18px}
+.det .fld label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.det .inp{height:46px;font-size:15px}
+.det textarea.inp{height:84px}
+.det .acts{display:grid;gap:8px;margin-top:20px}
+.det .acts .btn{height:48px;font-size:15px}
+.det .del{height:44px;font-size:14px;color:var(--red-press);text-decoration:underline;text-underline-offset:3px}
+.det .cl{display:none}
+.svc{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
+.svc h3{font-size:13px;font-weight:600;color:var(--sub);padding:14px 16px 6px}
+.svc .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:15.5px}
+.svc h3 + .r{border-top:0}
+.sw{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#C9CDD1;transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--red)}
+.sw[aria-checked="true"]::after{transform:translateX(18px)}
+.lg{list-style:none;display:grid;gap:4px;font-size:14px;color:var(--body)}
+.det .chips .chip[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.mode{margin-bottom:16px;padding:10px 14px;border-radius:var(--r-s);background:#fff;border:1px solid var(--line);font-size:13.5px;color:var(--body)}
+.mode.live{border-color:var(--ink);font-weight:600}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.phs a{aspect-ratio:1/1;border-radius:var(--r-s);overflow:hidden;background:var(--wash);display:block}
+.pt-acts{grid-column:1/-1;display:flex;gap:14px;margin-top:6px}
+.pt-acts button{height:40px;font-size:13.5px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;padding:11px 16px;border-radius:var(--r-s);z-index:50}
+.toast[hidden]{display:none}
+@media (min-width:1024px){
+  .ad{padding:32px 32px 80px}
+  .ad-top-in{padding:0 32px}
+  .stat{grid-template-columns:repeat(4,1fr)}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
+  .det{position:sticky;top:76px;margin-top:10px}
+  .lrow{grid-template-columns:120px 1fr 150px 96px;align-items:center;gap:12px}
+  .lrow .st{justify-self:start;align-self:center}
+}
+@media (max-width:1023px){
+  .det{position:fixed;inset:0;z-index:30;margin:0;border:0;border-radius:0;overflow-y:auto;padding:16px 16px 40px}
+  .det .cl{display:grid;place-items:center;width:44px;height:44px;margin:-6px 0 6px -10px}
+}
+</style>
+</head>
+<body>
+
+<header class="ad-top"><div class="ad-top-in" role="tablist">
+  <b><span class="only-pc">공간가구연구소 </span>관리</b>
+  <button role="tab" aria-selected="true" data-t="leads">문의</button>
+  <button role="tab" aria-selected="false" data-t="pt">업체</button>
+  <button role="tab" aria-selected="false" data-t="svc">서비스</button>
+  <button id="authBtn" style="margin-left:auto;text-decoration:underline;text-underline-offset:3px;font-size:13.5px">로그인</button>
+  <a href="index.html" style="margin-left:8px">사이트 보기</a>
+</div></header>
+
+<main class="ad">
+  <div class="mode" id="mode"></div>
+  <form class="det" id="login" style="position:static;margin:0 0 20px" hidden>
+    <h2>관리자 로그인</h2>
+    <p class="cap" style="font-size:14px;color:var(--sub);margin-top:4px">지금 사이트의 관리자와 같은 계정입니다. 로그인하면 실제 문의가 보입니다.</p>
+    <div class="fld"><label for="lg-id">이메일</label><input class="inp" id="lg-id" type="email" autocomplete="username"></div>
+    <div class="fld"><label for="lg-pw">비밀번호</label><input class="inp" id="lg-pw" type="password" autocomplete="current-password"></div>
+    <p class="err" id="lg-err" style="margin-top:10px"></p>
+    <div class="acts"><button class="btn" type="submit" id="lg-go">로그인</button></div>
+  </form>
+  <!-- 문의 -->
+  <section id="p-leads">
+    <h1>문의 관리</h1>
+    <p class="cap">접수된 문의를 확인하고, 상태와 연결한 업체를 적어 둡니다.</p>
+    <div class="stat" id="stat"></div>
+    <p class="srcs" id="srcs"></p>
+    <div class="warn" id="warn" hidden><span id="warn-t"></span><button id="purge">지우기</button></div>
+    <div class="bar">
+      <input class="inp" id="f-q" type="search" inputmode="search" placeholder="이름 · 전화번호 · 지역 찾기" aria-label="이름, 전화번호, 지역으로 찾기" style="flex:1 1 100%;height:44px">
+      <select class="sel" id="f-type" aria-label="문의 종류"></select>
+      <label class="agree" style="margin:0;font-size:14px"><input type="checkbox" id="f-mk" style="width:18px;height:18px"><span>안내 연락 동의한 문의만</span></label>
+      <span class="sp"></span>
+      <button class="btn-line" id="csv">엑셀로 받기</button>
+    </div>
+    <div class="cols">
+      <div><div class="list" id="list"></div></div>
+      <aside class="det" id="det" hidden></aside>
+    </div>
+  </section>
+
+  <!-- 제휴 업체 -->
+  <section id="p-pt" hidden>
+    <h1>제휴 업체</h1>
+    <p class="cap">종합 인테리어 문의를 연결할 시공 업체입니다. 여기 등록한 업체만 문의에 연결할 수 있습니다.</p>
+    <div class="list" id="pt-list" style="margin-top:16px"></div>
+    <div class="det" style="position:static;margin-top:12px" id="pt-form">
+      <h2>업체 추가</h2>
+      <div class="fld"><label for="pt-name">업체 이름</label><input class="inp" id="pt-name"></div>
+      <div class="fld"><label>맡는 공사</label><div class="chips" id="pt-works"></div></div>
+      <div class="fld"><label for="pt-area">지역</label><input class="inp" id="pt-area" placeholder="예) 시흥 · 안산"></div>
+      <div class="fld"><label for="pt-tel">연락처</label><input class="inp" id="pt-tel" type="tel"></div>
+      <label class="agree" style="margin-top:18px"><input type="checkbox" id="pt-ok"><span>이 업체와 고객 정보 취급 약속(그 고객의 상담과 시공에만 쓰기, 다른 곳에 넘기지 않기)을 맺었습니다.</span></label>
+      <div class="acts"><button class="btn" id="pt-add">추가</button></div>
+    </div>
+  </section>
+
+  <!-- 서비스 -->
+  <section id="p-svc" hidden>
+    <h1>서비스 켜고 끄기</h1>
+    <p class="cap">켜 둔 서비스만 홈, 서비스 목록, 전체 메뉴, 견적 첫 질문에 나옵니다.</p>
+    <div id="svc"></div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/services.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var TODAY = new Date(2026, 10, 30), KEEP_Y = 3;   /* 예시 데이터일 때의 '오늘'. 로그인하면 실제 오늘로 바뀐다 */
+  var ST = ['새 문의','확인 중','업체 연결','완료'];
+  /* 예시 데이터 — 실제 고객 아님 */
+  var L = [
+    {id:8, src:{ch:'네이버 검색', land:'종합인테리어.html'}, at:'2026-11-30', name:'예시 고객 8', phone:'010-0000-0008', type:'종합 인테리어', area:'시흥시 정왕동', body:'욕실, 도배 · 바닥 / 30평대 / 살고 있어요', photos:3, reply:'카카오톡', share:true, mk:true,  st:0, partner:'', memo:''},
+    {id:7, src:{ch:'네이버 블로그', land:'시공이야기.html'}, at:'2026-11-29', name:'예시 고객 5', phone:'010-0000-0005', type:'주방 전체 공사', area:'안산시 단원구', body:'ㄱ자 / 쓰던 주방이 그대로 있어요', photos:4, reply:'전화', share:false, mk:false, st:0, partner:'', memo:''},
+    {id:6, src:{ch:'광고 · 링크 (당근 / 동네홍보)', land:'종합인테리어.html'}, at:'2026-11-27', name:'예시 고객 6', phone:'010-0000-0006', type:'종합 인테리어', area:'부천시 중동', body:'집 전체 리모델링 / 20평대 / 이사 갈 집이에요', photos:0, reply:'전화', share:true, mk:false, st:1, partner:'', memo:'12월 둘째 주 잔금, 입주 전 공사 희망'},
+    {id:5, src:{ch:'네이버 검색', land:'제품상세.html'}, at:'2026-11-24', name:'예시 고객 5', phone:'010-0000-0005', type:'부분 시공', area:'서울 구로구', body:'싱크볼 교체 / AK Essena 8652 + 기본 수전', photos:2, reply:'문자', share:false, mk:true,  st:3, partner:'', memo:'11/26 시공 완료'},
+    {id:4, src:{ch:'직접 방문 · 알 수 없음', land:'index.html'}, at:'2026-11-20', name:'예시 고객 4', phone:'010-0000-0004', type:'종합 인테리어', area:'광명시 철산동', body:'타일, 전기 · 조명 / 40평대 / 비어 있어요', photos:6, reply:'카카오톡', share:true, mk:true,  st:2, partner:'예시 타일 업체', memo:'11/22 업체에 전달, 고객에게 업체명 안내함'},
+    {id:3, src:{ch:'네이버 블로그', land:'사례상세.html'}, at:'2026-11-12', name:'예시 고객 3', phone:'010-0000-0003', type:'맞춤 수납장 · 가구', area:'시흥시 배곧동', body:'붙박이장, 현관장 / 폭 240cm, 높이 230cm', photos:2, reply:'카카오톡', share:false, mk:false, st:3, partner:'', memo:''},
+    {id:2, src:{ch:'구글 검색', land:'서비스.html'}, at:'2026-10-03', name:'예시 고객 2', phone:'010-0000-0002', type:'주방 리폼', area:'인천 남동구', body:'상부장, 하부장 / 문짝만 새것으로', photos:1, reply:'전화', share:false, mk:false, st:3, partner:'', memo:''},
+    {id:1, at:'2023-10-15', name:'예시 고객 1', phone:'010-0000-0001', type:'종합 인테리어', area:'수원시 영통구', body:'욕실 / 30평대 / 살고 있어요', photos:0, reply:'전화', share:true, mk:false, st:3, partner:'예시 욕실 업체', memo:''}
+  ];
+  /* 예시 업체 — 실제 업체 아님 */
+  var PT = [
+    {id:1, name:'예시 타일 업체', works:['타일','욕실'], area:'광명 · 시흥', tel:'010-0000-1001', ok:true},
+    {id:2, name:'예시 욕실 업체', works:['욕실','실리콘'], area:'수원 · 용인', tel:'010-0000-1002', ok:true},
+    {id:3, name:'예시 도배 · 바닥 업체', works:['도배 · 바닥','필름'], area:'부천 · 인천', tel:'010-0000-1003', ok:false}
+  ];
+  L.forEach(function(l){ l.log = l.partner ? [{at:l.at.replace(/-/g, '.'), to:l.partner}] : []; });
+  var fSt = -1, fType = '', fMk = false, fQ = '', cur = null;
+
+  /* ── 실제 데이터 연결 ─────────────────────────────────────────
+     로그인 전: 위의 예시 데이터로 화면만 보여준다.
+     로그인 후: Supabase(개인 계정 프로젝트)의 leads · partners 를 읽고 고친다. 비밀번호는 저장하지 않고, 받은 출입증만 이 탭이 열려 있는 동안 보관한다. */
+  var SUPA = 'https://jqwnyeyfeoimtddkiwfh.supabase.co', KEY = 'sb_publishable_hBU978gbT5wBIBufPga8fw_BlsEYmFq', LIVE = false, DEMO = {L: L, PT: PT};
+  var STK = ['new','checking','shared','done'];
+  var expT = 0;
+  /* 로그인 시간이 끝나면 화면을 그대로 두지 않고 바로 닫는다 (휴대폰을 켜 둔 채 두어도 고객 정보가 남지 않게) */
+  function armExpiry(){ clearTimeout(expT); try { var s = JSON.parse(sessionStorage.getItem('v3_admin') || 'null'); if (s && s.exp > Date.now()) expT = setTimeout(function(){ signOut('로그인 시간이 끝났습니다. 다시 로그인해 주세요'); }, Math.min(s.exp - Date.now(), 2147000000)); } catch (e) {} }
+  function tok(){ try { var s = JSON.parse(sessionStorage.getItem('v3_admin') || 'null'); return s && s.exp > Date.now() ? s.t : null; } catch (e) { return null; } }
+  function api(method, path, body, extra){
+    var h = {apikey: KEY, Authorization: 'Bearer ' + tok()}; if (body !== undefined) h['Content-Type'] = 'application/json';
+    Object.keys(extra || {}).forEach(function(k){ h[k] = extra[k]; });
+    return fetch(SUPA + path, {method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body)}).then(function(r){
+      if (r.status === 401) { signOut('로그인이 끝났습니다. 다시 로그인해 주세요'); throw new Error('401'); }
+      if (!r.ok) throw new Error(String(r.status));
+      return r.status === 204 ? null : r.text().then(function(x){ return x ? JSON.parse(x) : null; });
+    });
+  }
+  function fmtPhone(s){ var d = String(s || '').replace(/[^0-9]/g, ''); return d.length === 11 ? d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7) : (s || '-'); }
+  function localDay(iso){ var d = new Date(iso); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function fromRow(r){
+    var parts = [], a = (r.answers && typeof r.answers === 'object' && !Array.isArray(r.answers)) ? r.answers : {}, ph = Array.isArray(r.photos) ? r.photos.filter(function(x){ return typeof x === 'string'; }) : [], sr = (a._src && typeof a._src === 'object' && typeof a._src.ch === 'string') ? {ch: a._src.ch, land: typeof a._src.land === 'string' ? a._src.land : ''} : null;
+    Object.keys(a).forEach(function(k){ var v = a[k]; if (k.charAt(0) === '_') return; if (v !== '' && v != null) parts.push(Array.isArray(v) ? v.join(', ') : String(v)); });
+    /* answers · picked · photos 는 고객 쪽에서 들어온 값이라 모양이 어긋나 있을 수 있다. 한 건 때문에 목록 전체가 멈추지 않게 걸러 읽는다 */
+    (Array.isArray(r.picked) ? r.picked : []).forEach(function(x){ if (x && typeof x === 'object') parts.push(String(x.k) + ': ' + String(x.v)); });
+    if (r.housing) parts.push(r.housing); if (r.when_wanted) parts.push('시기 ' + r.when_wanted); if (r.budget) parts.push('예산 ' + r.budget);
+    if (r.memo) parts.push('고객 메모: ' + r.memo);
+    return {raw: a, src: sr, id: r.id, at: localDay(r.created_at), expires: r.expires_at, name: r.name, phone: fmtPhone(r.phone), type: r.work_type || '-', kind: r.kind, area: r.area || '-',
+      body: parts.join(' / ') || '-', photos: ph.length, paths: ph, reply: r.reply_by || '-', share: !!r.agree_share, mk: !!r.agree_marketing,
+      st: Math.max(0, STK.indexOf(r.status)), partner: r.partner || '', memo: r.admin_memo || '', log: Array.isArray(r.share_log) ? r.share_log : []};
+  }
+  function ptFromRow(r){ return {id: r.id, name: r.name, works: (Array.isArray(r.works) ? r.works : []).map(String), area: r.area || '-', tel: r.phone || '-', ok: !!r.agreed}; }
+  function mode(){
+    var m = $('mode');
+    m.className = 'mode' + (LIVE ? ' live' : '');
+    m.textContent = LIVE ? '실제 문의를 보고 있습니다. 여기서 고치거나 지우면 바로 반영됩니다.' : '예시 데이터로 화면만 보는 중입니다. 실제 문의를 보려면 오른쪽 위에서 로그인하세요.';
+    $('authBtn').textContent = LIVE ? '로그아웃' : '로그인';
+  }
+  function loadLive(){
+    return Promise.all([api('GET', '/rest/v1/leads?select=*&order=created_at.desc&limit=500'), api('GET', '/rest/v1/partners?select=*&order=created_at.asc')]).then(function(res){
+      L = (res[0] || []).map(fromRow); PT = (res[1] || []).map(ptFromRow); LIVE = true; TODAY = new Date(); cur = null; $('det').hidden = true;
+      mode(); draw(); drawPt(); loadSvc();
+    }).catch(function(e){
+      if (e.message === '404') toast('문의 표가 아직 없습니다. 저장 구조(SQL)를 먼저 실행해야 합니다');
+      else if (e.message !== '401') toast('불러오지 못했습니다 (' + e.message + ')');
+      if (!LIVE) mode();
+    });
+  }
+  function signOut(msg){ try { sessionStorage.removeItem('v3_admin'); } catch (e) {} LIVE = false; L = DEMO.L; PT = DEMO.PT; TODAY = new Date(2026, 10, 30); cur = null; $('det').hidden = true; $('det').innerHTML = ''; clearTimeout(expT); mode(); draw(); drawPt(); loadSvc(); if (msg) toast(msg); }
+  function removePhotos(paths){ return paths.length ? api('DELETE', '/storage/v1/object/lead-photos', {prefixes: paths}).catch(function(){}) : Promise.resolve(); }
+  $('authBtn').addEventListener('click', function(){ if (LIVE) signOut('로그아웃했습니다'); else { $('login').hidden = !$('login').hidden; if (!$('login').hidden) $('lg-id').focus(); } });
+  $('login').addEventListener('submit', function(e){
+    e.preventDefault();
+    var er = $('lg-err'), go = $('lg-go'); er.classList.remove('on'); go.disabled = true; go.textContent = '확인하는 중…';
+    fetch(SUPA + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({email: $('lg-id').value.trim(), password: $('lg-pw').value})})
+      .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
+      .then(function(x){
+        $('lg-pw').value = ''; go.disabled = false; go.textContent = '로그인';
+        if (!x.ok || !x.j.access_token) { er.textContent = '이메일이나 비밀번호가 맞지 않습니다'; er.classList.add('on'); return; }
+        sessionStorage.setItem('v3_admin', JSON.stringify({t: x.j.access_token, exp: Date.now() + (x.j.expires_in || 3600) * 1000 - 60000}));
+        armExpiry(); $('login').hidden = true; return loadLive();
+      }).catch(function(){ go.disabled = false; go.textContent = '로그인'; er.textContent = '연결하지 못했습니다. 잠시 뒤 다시 해보세요'; er.classList.add('on'); });
+  });
+
+  function exp(l){ if (l.expires) return new Date(l.expires); var d = new Date(l.at); d.setFullYear(d.getFullYear() + KEEP_Y); return d; }
+  function ymd(d){ return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2); }
+  function expired(l){ return exp(l) <= TODAY; }
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function badge(l){ return expired(l) ? '<span class="badge exp">보관 기간 지남</span>' : '<span class="badge ' + (l.st === 0 ? 'new' : l.st === 3 ? 'done' : '') + '">' + ST[l.st] + '</span>'; }
+  function toast(t){ var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; }, 2200); }
+
+  /* 찾기: 이름 · 지역은 글자로, 전화번호는 숫자만 맞춰 본다 (010-1234 와 0101234 가 같게) */
+  function hitQ(l){
+    if (!fQ) return true;
+    var q = fQ.toLowerCase(), qd = fQ.replace(/[^0-9]/g, '');
+    return (l.name + ' ' + l.area).toLowerCase().indexOf(q) > -1 || (qd.length >= 3 && String(l.phone).replace(/[^0-9]/g, '').indexOf(qd) > -1);
+  }
+  function shown(){ return L.filter(function(l){ return (fSt < 0 || l.st === fSt) && (!fType || l.type === fType) && (!fMk || l.mk) && hitQ(l); }); }
+  /* 같은 번호로 들어온 다른 문의 */
+  function digits(l){ return String(l.phone).replace(/[^0-9]/g, ''); }
+  function same(l){ var d = digits(l); return d.length < 9 ? [] : L.filter(function(x){ return x !== l && digits(x) === d; }); }
+  /* 새 문의가 며칠째 기다리는지 (접수일 기준) */
+  function waited(l){ if (l.st !== 0) return 0; var p = l.at.split('-'); return Math.max(0, Math.floor((new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()) - new Date(+p[0], +p[1] - 1, +p[2])) / 864e5)); }
+  /* 업체 연결 뒤에 보낼 글. 업체에는 고객이 전달에 동의한 항목만 넣는다(성함 · 연락처 · 지역 · 공사 내용). 사진은 글에 넣지 않고 따로 보낸다 */
+  function msgPartner(l){
+    return ['[공간가구연구소] 문의 전달', '성함: ' + l.name, '연락처: ' + l.phone + (l.reply && l.reply !== '-' ? ' (' + l.reply + ' 선호)' : ''), '지역: ' + l.area, '공사 내용: ' + l.body,
+      '사진: ' + (l.photos ? l.photos + '장 (따로 보내드립니다)' : '없음'), '', '이 정보는 이 고객의 견적 안내와 시공 상담에만 써 주세요.'].join('\n');
+  }
+  function msgCustomer(l){
+    return '[공간가구연구소] ' + l.name + '님, 문의하신 ' + l.type + ' 건을 ' + l.partner + '에 전달했습니다. ' + l.partner + '에서 곧 연락드립니다.\n전달한 내용: 성함, 연락처, 지역, 공사 내용' + (l.photos ? ', 사진' : '') + '\n원치 않으시면 알려주세요. 바로 멈추겠습니다. 010-8726-8288';
+  }
+  function copy(text, done){
+    var ok = function(){ toast(done); }, fb = function(){
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? ok() : toast('복사하지 못했습니다'); } catch (e) { toast('복사하지 못했습니다'); } ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fb); else fb();
+  }
+  function draw(){
+    $('stat').innerHTML = [['전체', -1]].concat(ST.slice(0, 3).map(function(s, i){ return [s, i]; })).map(function(s){
+      var n = L.filter(function(l){ return s[1] < 0 || l.st === s[1]; }).length;
+      return '<button aria-pressed="' + (fSt === s[1]) + '" data-s="' + s[1] + '"><span>' + s[0] + '</span><b>' + n + '</b></button>';
+    }).join('');
+    $('stat').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ fSt = +b.dataset.s; draw(); }); });
+
+    /* 들어온 경로별 건수 (많은 순) */
+    var sc = {}, so = [];
+    L.forEach(function(l){ var k = l.src ? l.src.ch.replace(/ \(.*$/, '') : '기록 없음'; if (!(k in sc)) { sc[k] = 0; so.push(k); } sc[k]++; });
+    so.sort(function(a, b){ return sc[b] - sc[a]; });
+    $('srcs').innerHTML = L.length ? '들어온 경로 — ' + so.map(function(k){ return esc(k) + ' <b>' + sc[k] + '</b>'; }).join(' · ') : '';
+
+    var ex = L.filter(expired);
+    $('warn').hidden = !ex.length;
+    $('warn-t').textContent = '보관 기간 ' + KEEP_Y + '년이 지난 문의가 ' + ex.length + '건 있습니다. 지워야 합니다.';
+
+    var types = []; L.forEach(function(l){ if (types.indexOf(l.type) < 0) types.push(l.type); });
+    $('f-type').innerHTML = '<option value="">문의 종류 전체</option>' + types.map(function(t){ return '<option value="' + esc(t) + '"' + (t === fType ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
+
+    var list = shown();
+    $('list').innerHTML = list.length ? list.map(function(l){
+      return '<button class="lrow" data-id="' + l.id + '" aria-current="' + (cur === String(l.id)) + '"><span class="mt">' + l.at.replace(/-/g, '.') + '</span>' +
+        '<span><span class="nm">' + esc(l.name) + '</span> <span class="ty">· ' + esc(l.type) + '</span></span>' +
+        '<span class="mt">' + esc(l.area) + (same(l).length ? ' · 같은 번호 ' + (same(l).length + 1) + '건' : '') + (waited(l) ? ' · <span class="late">' + waited(l) + '일째 기다림</span>' : '') + '</span><span class="st">' + badge(l) + '</span></button>';
+    }).join('') : '<p class="empty">조건에 맞는 문의가 없습니다.</p>';
+    $('list').querySelectorAll('.lrow').forEach(function(b){ b.addEventListener('click', function(){ cur = b.dataset.id; draw(); detail(); }); });
+    if (cur && !L.some(function(l){ return String(l.id) === cur; })) { cur = null; $('det').hidden = true; }
+  }
+
+  function detail(){
+    var l = L.filter(function(x){ return String(x.id) === cur; })[0], d = $('det');
+    if (!l) { d.hidden = true; return; }
+    var rows = [['접수일', l.at.replace(/-/g, '.')], ['문의 종류', l.type], ['내용', l.body], ['지역', l.area], ['연락처', l.phone + ' (' + l.reply + ')'], ['사진', l.photos ? l.photos + '장' : '없음'], ['들어온 경로', l.src ? l.src.ch + (l.src.land ? ' — 처음 본 화면 ' + l.src.land.replace(/\.html$/, '') : '') : '기록 없음'],
+      ].concat(same(l).length ? [['같은 번호의 다른 문의', same(l).map(function(x){ return x.at.replace(/-/g, '.') + ' ' + x.type; }).join(', ')]] : []).concat([['업체 전달 동의', l.type === '종합 인테리어' ? (l.share ? '동의함' : '동의 안 함') : '해당 없음'], ['안내 연락 동의', l.mk ? '동의함' : '동의 안 함'], ['보관 기한', ymd(exp(l)) + ' 까지']]);
+    d.innerHTML = '<button class="cl" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<h2>' + esc(l.name) + '</h2>' +
+      '<dl class="sum">' + rows.map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      (LIVE && l.paths && l.paths.length ? '<div class="phs" id="d-ph"></div>' : '') +
+      '<div class="fld"><label for="d-st">진행 상태</label><select class="sel" id="d-st" style="width:100%;height:46px">' + ST.map(function(s, i){ return '<option value="' + i + '"' + (i === l.st ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+      (l.type === '종합 인테리어' ? '<div class="fld"><label for="d-pt">연결할 업체</label><select class="sel" id="d-pt" style="width:100%;height:46px"' + (l.share ? '' : ' disabled') + '><option value="">' + (l.share ? '고르지 않음' : '전달 동의가 없어 연결할 수 없습니다') + '</option>' +
+        PT.map(function(x){ var hit = x.works.some(function(w){ return l.body.indexOf(w) > -1; }); return '<option value="' + esc(x.name) + '"' + (x.ok ? '' : ' disabled') + (x.name === l.partner ? ' selected' : '') + '>' + esc(x.name) + ' (' + esc(x.works.join(', ')) + ')' + (hit ? ' — 공사 맞음' : '') + (x.ok ? '' : ' — 약속 전') + '</option>'; }).join('') + '</select></div>' +
+        (l.log.length ? '<div class="fld"><label>전달 기록</label><ul class="lg">' + l.log.map(function(g){ return '<li>' + g.at + ' · ' + esc(g.to) + '에 전달</li>'; }).join('') + '</ul></div>' : '') : '') +
+      (l.partner && l.share ? '<div class="fld"><label>' + esc(l.partner) + '에 넘길 때 쓰는 글</label><div class="cp"><button class="btn-line" id="d-cp1">업체에 보낼 글 복사</button><button class="btn-line" id="d-cp2">고객 안내 글 복사</button></div></div>' : '') +
+      '<div class="fld"><label for="d-mm">메모</label><textarea class="inp" id="d-mm">' + esc(l.memo) + '</textarea></div>' +
+      (l.kind === 'partner' ? '<div class="fld"><button class="btn-line" id="d-reg" style="width:100%">이 신청을 제휴 업체로 등록</button></div>' : '') +
+      '<div class="acts"><button class="btn" id="d-save">저장</button><button class="del" id="d-del">고객 요청으로 이 문의 지우기</button></div>';
+    d.hidden = false;
+    /* 사진은 비공개 저장소에 있다. 10분 동안만 열리는 주소를 받아 보여준다 */
+    if (LIVE && l.paths && l.paths.length) l.paths.forEach(function(pth, i){
+      api('POST', '/storage/v1/object/sign/lead-photos/' + pth, {expiresIn: 600}).then(function(j){
+        var box = $('d-ph'); if (!box || !j || !j.signedURL) return;
+        var a = document.createElement('a'); a.href = SUPA + '/storage/v1' + j.signedURL; a.target = '_blank'; a.rel = 'noopener';
+        var im = document.createElement('img'); im.src = a.href; im.alt = '고객 사진 ' + (i + 1); im.loading = 'lazy'; a.appendChild(im); box.appendChild(a);
+      }).catch(function(){});
+    });
+    d.querySelector('.cl').addEventListener('click', function(){ cur = null; d.hidden = true; draw(); });
+    if ($('d-pt')) $('d-pt').addEventListener('change', function(){ this.dataset.touched = '1'; });
+    $('d-save').addEventListener('click', function(){
+      l.st = +$('d-st').value; l.memo = $('d-mm').value.trim();
+      var pt = $('d-pt');
+      /* 목록에서 지운 업체가 연결돼 있으면 고를 칸에 그 이름이 없다. 그때 저장해도 연결 기록이 지워지지 않게, 직접 바꿨을 때만 반영한다 */
+      if (pt && !pt.disabled && pt.dataset.touched && pt.value !== l.partner) {
+        l.partner = pt.value;
+        if (l.partner) { l.log.push({at: ymd(TODAY), to: l.partner}); if (l.st < 2) l.st = 2; }
+      }
+      if (!LIVE) { draw(); detail(); toast('저장했습니다'); return; }
+      api('PATCH', '/rest/v1/leads?id=eq.' + l.id, {status: STK[l.st], admin_memo: l.memo || null, partner: l.partner || null, share_log: l.log}, {Prefer: 'return=minimal'})
+        .then(function(){ draw(); detail(); toast('저장했습니다'); })
+        .catch(function(e){ if (e.message !== '401') { toast('저장하지 못했습니다. 다시 불러옵니다'); loadLive(); } });
+    });
+    if ($('d-cp1')) { $('d-cp1').addEventListener('click', function(){ copy(msgPartner(l), '업체에 보낼 글을 복사했습니다'); }); $('d-cp2').addEventListener('click', function(){ copy(msgCustomer(l), '고객 안내 글을 복사했습니다'); }); }
+    var rg = $('d-reg');
+    if (rg) rg.addEventListener('click', function(){
+      var a0 = l.raw || {}, biz = String(a0.biz || l.name).slice(0, 60), wk = (Array.isArray(a0.works) ? a0.works : []).map(function(w){ return String(w).slice(0, 30); }).slice(0, 20);
+      if (PT.some(function(x){ return x.name === biz; })) { toast('이미 등록된 업체입니다'); return; }
+      var np = {name: biz, works: wk, area: l.area === '-' ? null : l.area, phone: l.phone, agreed: false, memo: '신청자 ' + l.name};
+      var ok = function(row){ PT.push(row); drawPt(); toast('업체로 등록했습니다 (약속 전)'); };
+      if (!LIVE) { ok({id: PT.length + 1, name: np.name, works: np.works, area: np.area || '-', tel: np.phone, ok: false}); return; }
+      api('POST', '/rest/v1/partners', np, {Prefer: 'return=representation'}).then(function(rows){ ok(ptFromRow(rows[0])); })
+        .catch(function(e){ if (e.message !== '401') toast('등록하지 못했습니다 (' + e.message + ')'); });
+    });
+    $('d-del').addEventListener('click', function(){
+      if (!confirm(l.name + ' 님의 문의를 지웁니다. 되돌릴 수 없습니다.')) return;
+      var gone = function(){ L = L.filter(function(x){ return x.id !== l.id; }); cur = null; d.hidden = true; draw(); toast('지웠습니다'); };
+      if (!LIVE) { gone(); return; }
+      removePhotos(l.paths || []).then(function(){ return api('DELETE', '/rest/v1/leads?id=eq.' + l.id, undefined, {Prefer: 'return=minimal'}); })
+        .then(gone).catch(function(e){ if (e.message !== '401') toast('지우지 못했습니다 (' + e.message + ')'); });
+    });
+  }
+
+  $('f-type').addEventListener('change', function(e){ fType = e.target.value; draw(); });
+  $('f-q').addEventListener('input', function(e){ fQ = e.target.value.trim(); draw(); });
+  $('f-mk').addEventListener('change', function(e){ fMk = e.target.checked; draw(); });
+  $('purge').addEventListener('click', function(){
+    var n = L.filter(expired).length;
+    if (!confirm('보관 기간이 지난 문의 ' + n + '건을 지웁니다. 되돌릴 수 없습니다.')) return;
+    if (!LIVE) { L = L.filter(function(l){ return !expired(l); }); draw(); toast(n + '건을 지웠습니다'); return; }
+    var paths = []; L.filter(expired).forEach(function(l){ paths = paths.concat(l.paths || []); });
+    removePhotos(paths).then(function(){ return api('POST', '/rest/v1/rpc/purge_expired_leads', {}); })
+      .then(function(k){ toast((k || 0) + '건을 지웠습니다'); return loadLive(); })
+      .catch(function(e){ if (e.message !== '401') toast('지우지 못했습니다 (' + e.message + ')'); });
+  });
+  /* 엑셀로 받기: 지금 목록에 보이는 문의(찾기 · 고르기 적용)를 CSV 파일로 내려받는다. 서버로 보내는 것은 없다.
+     엑셀이 한글을 읽도록 맨 앞에 표시(BOM)를 붙이고, = + - @ 로 시작하는 칸은 수식으로 읽히지 않게 앞에 ' 를 붙인다. */
+  function cell(v){ v = String(v == null ? '' : v); if (v === '-') v = ''; if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+  $('csv').addEventListener('click', function(){
+    var list = shown();
+    if (!list.length) { toast('받을 문의가 없습니다'); return; }
+    if (!confirm((LIVE ? '고객 ' + list.length + '명의 이름과 연락처가 든 파일을 이 기기에 내려받습니다.' : '예시 데이터 ' + list.length + '건을 내려받습니다.') + '\n\n받은 파일은 다른 사람에게 보내지 말고, 다 쓴 뒤에는 지워 주세요.')) return;
+    var head = ['접수일','이름','연락처','답 받을 방법','문의 종류','지역','내용','사진 수','진행 상태','연결 업체','업체 전달 동의','안내 연락 동의','들어온 경로','처음 본 화면','보관 기한','메모'];
+    var rows = list.map(function(l){
+      return [l.at, l.name, l.phone, l.reply, l.type, l.area, l.body, l.photos, ST[l.st], l.partner, l.type === '종합 인테리어' ? (l.share ? '동의' : '동의 안 함') : '해당 없음', l.mk ? '동의' : '동의 안 함',
+        l.src ? l.src.ch : '', l.src && l.src.land ? l.src.land.replace(/\.html$/, '') : '', ymd(exp(l)), l.memo].map(cell).join(',');
+    });
+    var blob = new Blob(['﻿' + head.map(cell).join(',') + '\r\n' + rows.join('\r\n') + '\r\n'], {type: 'text/csv;charset=utf-8'});
+    var d = new Date(), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (LIVE ? '문의' : '문의_예시') + '_' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast(list.length + '건을 받았습니다');
+  });
+
+  /* 제휴 업체 */
+  var ptPick = [];
+  function drawPt(){
+    $('pt-list').innerHTML = PT.map(function(x){
+      var n = L.filter(function(l){ return l.partner === x.name; }).length;
+      return '<div class="lrow" style="cursor:default"><span class="mt">' + esc(x.area) + '</span><span><span class="nm">' + esc(x.name) + '</span> <span class="ty">· ' + esc(x.works.join(', ')) + '</span></span>' +
+        '<span class="mt">' + esc(x.tel) + ' · 연결 ' + n + '건</span><span class="st"><span class="badge ' + (x.ok ? 'done' : 'exp') + '">' + (x.ok ? '약속 맺음' : '약속 전') + '</span></span>' +
+        '<span class="pt-acts"><button data-ok="' + esc(String(x.id)) + '">' + (x.ok ? '약속 전으로 되돌리기' : '약속 맺음으로 바꾸기') + '</button><button data-rm="' + esc(String(x.id)) + '">지우기</button></span></div>';
+    }).join('') || '<p class="empty">등록된 업체가 없습니다.</p>';
+    $('pt-list').querySelectorAll('[data-ok]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var x = PT.filter(function(y){ return String(y.id) === b.dataset.ok; })[0]; if (!x) return;
+        var to = !x.ok, done = function(){ x.ok = to; drawPt(); toast(to ? '약속 맺음으로 바꿨습니다' : '약속 전으로 되돌렸습니다'); };
+        if (!LIVE) { done(); return; }
+        api('PATCH', '/rest/v1/partners?id=eq.' + x.id, {agreed: to}, {Prefer: 'return=minimal'}).then(done).catch(function(e){ if (e.message !== '401') toast('바꾸지 못했습니다 (' + e.message + ')'); });
+      });
+    });
+    $('pt-list').querySelectorAll('[data-rm]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var x = PT.filter(function(y){ return String(y.id) === b.dataset.rm; })[0]; if (!x) return;
+        var used = L.filter(function(l){ return l.partner === x.name; }).length;
+        if (!confirm(x.name + ' 업체를 지웁니다.' + (used ? ' 이 업체에 연결한 문의 ' + used + '건의 전달 기록은 그대로 남습니다.' : ''))) return;
+        var done = function(){ PT = PT.filter(function(y){ return y !== x; }); drawPt(); toast('지웠습니다'); };
+        if (!LIVE) { done(); return; }
+        api('DELETE', '/rest/v1/partners?id=eq.' + x.id, undefined, {Prefer: 'return=minimal'}).then(done).catch(function(e){ if (e.message !== '401') toast('지우지 못했습니다 (' + e.message + ')'); });
+      });
+    });
+  }
+  $('pt-works').innerHTML = ((window.V3_INTERIOR || {}).works || []).map(function(w){ return '<button class="chip" role="checkbox" aria-checked="false" style="height:38px;font-size:14px;padding:0 13px">' + w + '</button>'; }).join('');
+  $('pt-works').querySelectorAll('.chip').forEach(function(c){ c.addEventListener('click', function(){ var i = ptPick.indexOf(c.textContent); if (i > -1) ptPick.splice(i, 1); else ptPick.push(c.textContent); c.setAttribute('aria-checked', i < 0); }); });
+  $('pt-add').addEventListener('click', function(){
+    var nm = $('pt-name').value.trim();
+    if (!nm || !ptPick.length) { toast('업체 이름과 맡는 공사를 넣어주세요'); return; }
+    var np = {name: nm, works: ptPick.slice(), area: $('pt-area').value.trim() || null, phone: $('pt-tel').value.trim() || null, agreed: $('pt-ok').checked};
+    var added = function(row){
+      PT.push(row);
+      ['pt-name','pt-area','pt-tel'].forEach(function(i){ $(i).value = ''; }); $('pt-ok').checked = false; ptPick = [];
+      $('pt-works').querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-checked', false); });
+      drawPt(); toast('추가했습니다');
+    };
+    if (!LIVE) { added({id: PT.length + 1, name: np.name, works: np.works, area: np.area || '-', tel: np.phone || '-', ok: np.agreed}); return; }
+    api('POST', '/rest/v1/partners', np, {Prefer: 'return=representation'}).then(function(rows){ added(ptFromRow(rows[0])); })
+      .catch(function(e){ if (e.message !== '401') toast('추가하지 못했습니다 (' + e.message + ')'); });
+  });
+  drawPt();
+
+  /* 서비스 켜고 끄기 — 로그인하면 site_data(key=v3_services)에 저장되고 사이트 전체에 반영된다 */
+  var G = [['lead','종합 인테리어 문의'],['core','주방 · 가구 시공'],['part','부분 시공'],['soon','준비 중']];
+  var SV = {};   /* {id: true/false} — 기본값과 다른 것만이 아니라 전부 담는다 */
+  function drawSvc(){
+    $('svc').innerHTML = G.map(function(g){
+      var l = V3_SERVICES.filter(function(s){ return s.group === g[0]; });
+      return l.length ? '<div class="svc"><h3>' + g[1] + '</h3>' + l.map(function(s){
+        return '<div class="r"><span>' + s.name + '</span><button class="sw" role="switch" data-id="' + s.id + '" aria-checked="' + !!SV[s.id] + '" aria-label="' + s.name + ' 보이기"></button></div>';
+      }).join('') + '</div>' : '';
+    }).join('');
+    $('svc').querySelectorAll('.sw').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.dataset.id, on = !SV[id];
+        if (!on && V3_SERVICES.filter(function(s){ return SV[s.id] && s.id !== id; }).length === 0) { toast('서비스를 모두 끌 수는 없습니다'); return; }
+        SV[id] = on; b.setAttribute('aria-checked', on);
+        if (!LIVE) { toast((on ? '켰습니다' : '껐습니다') + ' (로그인 전이라 사이트에는 반영되지 않습니다)'); return; }
+        api('POST', '/rest/v1/site_data', [{key: 'v3_services', data: SV, updated_at: new Date().toISOString()}], {Prefer: 'resolution=merge-duplicates,return=minimal'})
+          .then(function(){ try { localStorage.setItem('v3_svc', JSON.stringify(SV)); } catch (e) {} toast((on ? '켰습니다' : '껐습니다') + ' — 사이트에 반영됩니다'); })
+          .catch(function(e){ SV[id] = !on; b.setAttribute('aria-checked', !on); if (e.message !== '401') toast('저장하지 못했습니다 (' + e.message + ')'); });
+      });
+    });
+  }
+  function loadSvc(){
+    var base = window.V3_SERVICE_DEFAULTS || {}; SV = {};
+    V3_SERVICES.forEach(function(s){ SV[s.id] = !!base[s.id]; });
+    if (!LIVE) { drawSvc(); return Promise.resolve(); }
+    return api('GET', '/rest/v1/site_data?key=eq.v3_services&select=data').then(function(rows){
+      var ov = (rows && rows[0] && rows[0].data) || {};
+      Object.keys(ov).forEach(function(k){ if (k in SV && typeof ov[k] === 'boolean') SV[k] = ov[k]; });
+      drawSvc();
+    }).catch(function(){ drawSvc(); });
+  }
+  loadSvc();
+
+  document.querySelectorAll('.ad-top [role=tab]').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.ad-top [role=tab]').forEach(function(x){ x.setAttribute('aria-selected', x === t); });
+      $('p-leads').hidden = t.dataset.t !== 'leads'; $('p-svc').hidden = t.dataset.t !== 'svc'; $('p-pt').hidden = t.dataset.t !== 'pt';
+      if (t.dataset.t === 'leads') detail();
+    });
+  });
+  mode(); draw();
+  if (tok()) { armExpiry(); loadLive(); }
+})();
+</script>
+</body>
+</html>

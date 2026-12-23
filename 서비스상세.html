@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XC90QGWDSR"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());if(/(^|\.)gongganlab\.co\.kr$/.test(location.hostname))gtag('config','G-XC90QGWDSR');</script>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="공간가구연구소">
+<title>서비스 안내 | 공간가구연구소</title>
+<meta name="description" content="주방 전체 공사, 주방 리폼, 맞춤 수납장과 가구. 진행 순서와 가격, 실제 시공 사례를 안내합니다.">
+<meta property="og:title" content="서비스 안내 | 공간가구연구소">
+<meta property="og:description" content="주방 전체 공사, 주방 리폼, 맞춤 수납장과 가구. 진행 순서와 가격, 실제 시공 사례를 안내합니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공간가구연구소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://gongganlab.co.kr/img/logo.png">
+<link rel="canonical" href="https://gongganlab.co.kr/%EC%84%9C%EB%B9%84%EC%8A%A4%EC%83%81%EC%84%B8.html">
+<meta property="og:url" content="https://gongganlab.co.kr/%EC%84%9C%EB%B9%84%EC%8A%A4%EC%83%81%EC%84%B8.html">
+<link rel="preload" href="assets/fonts/pretendard-v3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/pretendard-v3.css">
+<link rel="stylesheet" href="assets/v3.css">
+</head>
+<body class="has-cta" data-page="services" data-top="back" data-title="서비스" data-back="서비스.html" data-tab="off">
+
+<main class="page" id="main"></main>
+
+<div class="cta-bar"><div class="cta-bar-in">
+  <a class="sq" href="tel:01087268288" aria-label="전화 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 6a2 2 0 0 1 2-2z"/></svg></a>
+  <a class="sq" href="#" aria-label="카카오톡 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5h14v11H10l-5 4z"/></svg></a>
+  <a class="btn" id="ask" href="상담문의.html">견적 상담 시작하기</a>
+</div></div>
+
+<script src="데이터/stories.js"></script>
+<script src="데이터/cabinet-data.js"></script>
+<script src="assets/services.js"></script>
+<script src="assets/img-m.js"></script>
+<script src="assets/v3.js"></script>
+<script>
+(function(){
+  /* 주소에 id 가 없으면 화면에 적어 둔 기본값(data-id)을 쓴다. 지금 사이트의 장제작상세.html?type=… 주소도 받는다 */
+  var q = new URLSearchParams(location.search), id = q.get('id') || document.body.dataset.id, k = q.get('k') ||
+    ({builtin:'붙박이장', entrance:'현관장', fridge:'냉장고장', tall:'키큰장', storage:'수납장', system:'시스템장', living:'거실장', homebar:'홈바장'})[q.get('type')] || null;
+  var S = V3_SERVICES.filter(function(s){ return s.on; });
+  var s = S.filter(function(x){ return x.id === id; })[0] || S[0];
+  /* 상판 복원 · 관리는 종류별 사진·가격을 따로 보여주는 전용 화면으로 보낸다 */
+  if (s.id === 'interior') { location.replace('종합인테리어.html'); return; }
+  if (s.id === 'top') { location.replace('대리석케어.html' + (k ? '?k=' + encodeURIComponent(k) : '')); return; }
+  var R = '', ask = '상담문의.html?type=' + s.quote;
+  document.getElementById('ask').href = ask;
+  if (!document.body.dataset.keepTitle) document.title = s.name + ' | 공간가구연구소';
+
+  var cases = (window.GG_STORIES || []).filter(function(x){ return v3ServiceOf(x) === s.id; });
+  if (k) { var kk = cases.filter(function(x){ return x.group === k || x.tags.indexOf(k) > -1; }); if (kk.length) cases = kk; }
+  var total = cases.length; cases = cases.slice(0, 4);
+
+  /* 맞춤 가구: 지금 사이트의 장 제작 데이터(cabinet-data.js)로 예상 범위를 보여준다 */
+  var CAB = s.id === 'custom' && window.GG_CABINETS ? GG_CABINETS : null, cabKey = 'builtin', cabW = 0, cabDoor = false;
+  if (CAB && k) Object.keys(CAB).forEach(function(key){ if (CAB[key].name === k) cabKey = key; });
+  function cabBox(){
+    return '<div class="calc"><label class="row"><span>가구 종류</span><select class="sel" id="cab-k">' + Object.keys(CAB).map(function(key){ return '<option value="' + key + '"' + (key === cabKey ? ' selected' : '') + '>' + CAB[key].name + '</option>'; }).join('') + '</select></label>' +
+      '<div class="row col"><span>폭</span><div class="chips" id="cab-w" role="radiogroup">' + CAB[cabKey].width.map(function(w, i){ return '<button class="chip" role="radio" aria-checked="' + (i === 0) + '" data-i="' + i + '">' + w.name + '</button>'; }).join('') + '</div></div>' +
+      '<label class="ck-row"><input type="checkbox" id="cab-d"><span>' + CAB[cabKey].door.name + '<small>' + CAB[cabKey].door.desc.replace('·', ' · ') + '</small></span></label>' +
+      '<div class="amt"><span>예상 금액</span><b id="cab-amt"></b></div>' +
+      '<p>구성과 자재에 따라 달라지는 대략의 범위입니다. 정확한 금액은 실측 후 정합니다.</p></div>';
+  }
+  function cabSync(){
+    var c = CAB[cabKey], lo = c.base[0] + c.width[cabW].d[0] + (cabDoor ? c.door.d[0] : 0), hi = c.base[1] + c.width[cabW].d[1] + (cabDoor ? c.door.d[1] : 0);
+    document.getElementById('cab-amt').textContent = lo + '만 ~ ' + hi + '만원';
+  }
+
+  var h = (s.photo ? '<div class="s-hero">' + v3Pic(s.photo, 'alt="' + s.name + '"') + '</div>' : '<div style="height:8px"></div>') + '<div class="s-two"><div>' +
+    '<div class="d-body"><h1 style="margin-top:0">' + s.name + '</h1><p class="sub">' + s.one + '</p><p class="lead">' + s.intro + '</p>' +
+    (s.subs.length ? '<div class="s-subs">' + s.subs.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>' : '') + '</div>' +
+    (s.id === 'reform' || s.id === 'etc' ? '<div style="padding:0 16px" class="rf-links">' + [['fridge','냉장고장 리폼','틀은 두고 문짝과 필름만'],['dish','식기세척기장 리폼','기존 하부장에 식기세척기 자리'],['robot','로봇청소기장 리폼','하부장 아래 로봇청소기 자리']].filter(function(x){ return s.id === 'reform' || x[0] !== 'fridge'; }).map(function(x){
+      return '<a class="fbanner" href="' + v3ReformUrl(x[0]) + '"><div><b>' + x[1] + '</b><span>' + x[2] + '</span></div>' + v3ico('chev') + '</a>'; }).join('') + '</div>' : '') +
+    '<section class="d-sec"><h2>진행 순서</h2><ol class="steps">' +
+      '<li><b>상담</b><span>사진과 대략의 크기로 먼저 이야기합니다</span></li>' +
+      '<li><b>방문 실측</b><span>현장에서 치수를 재고 견적을 확정합니다</span></li>' +
+      '<li><b>제작 · 시공</b><span>치수에 맞춰 만들고 설치합니다</span></li>' +
+      '<li><b>검수 · A/S</b><span>함께 확인하고, 시공 후 1년 무상 A/S</span></li></ol></section></div>' +
+    '<div><section class="d-sec"><h2>' + (CAB ? '예상 금액' : '가격 안내') + '</h2>' + (CAB ? cabBox() : '<div class="pbox">' +
+      (s.price ? '<b>' + s.price.main + '</b><p>' + s.price.note + '</p>' + (s.price.link ? '<a href="' + s.price.link[1] + '">' + s.price.link[0] + '</a>' : '')
+               : '<b>상담 후 안내</b><p>현장 크기와 구성에 따라 달라져 사진과 치수를 본 뒤 알려드립니다.</p>') +
+      '</div>') + '<div class="d-acts"><a class="btn" href="' + ask + '">견적 상담 시작하기</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></section></div></div>';
+
+  if (cases.length) {
+    h += '<section class="d-sec"><h2>' + (k || s.name) + ' 시공 사례 ' + total + '건</h2><div class="cgrid" style="margin-top:0">' + cases.map(function(x){
+      return '<a class="ccard" href="' + v3CaseUrl(x.id) + '"><div class="ph"><img src="' + R + x.thumb + '" alt="" loading="lazy"><span class="tag">' + x.group + '</span></div><div class="bd"><b>' + x.title + '</b></div></a>';
+    }).join('') + '</div>' + (total > 4 ? '<a class="btn-line" style="margin-top:12px" href="시공이야기.html?f=' + encodeURIComponent(s.id === 'custom' ? (k || 'all') : s.id) + '">사례 모두 보기</a>' : '') + '</section>';
+  }
+  h += '';
+  document.getElementById('main').innerHTML = h;
+  if (CAB) {
+    document.getElementById('cab-k').addEventListener('change', function(e){ cabKey = e.target.value; cabSync(); });
+    document.querySelectorAll('#cab-w .chip').forEach(function(c){ c.addEventListener('click', function(){ cabW = +c.dataset.i; document.querySelectorAll('#cab-w .chip').forEach(function(x){ x.setAttribute('aria-checked', x === c); }); cabSync(); }); });
+    document.getElementById('cab-d').addEventListener('change', function(e){ cabDoor = e.target.checked; cabSync(); });
+    cabSync();
+  }
+})();
+</script>
+</body>
+</html>

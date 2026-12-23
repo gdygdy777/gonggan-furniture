@@ -3,7 +3,8 @@
 # - 데이터/blog-posts.js 재생성 (제품상세 시공사례 매칭용)
 # - index.html 홈 '시공 사례' 카드 4개 갱신 (마커 사이)
 # - 자료실.html 블로그 카드 3개 갱신 (마커 사이)
-# - 제품상세.html 의 blog-posts.js 캐시 버전(?v=) 을 내용 해시로 갱신
+# - blog-posts.js 를 읽는 화면(제품상세 · 자료실 · 시공사례)의 캐시 버전(?v=) 을 내용 해시로 갱신
+# - V3 화면은 blog-posts.js 를 직접 읽어 카드를 그리므로, 카드 끼워 넣기(홈 · 자료실)는 건너뛴다
 # 표준 라이브러리만 사용. 마커가 없으면 자동 삽입(부트스트랩).
 import re, json, html, hashlib, os, urllib.request
 from pathlib import Path
@@ -105,34 +106,43 @@ def update_cards(htmltext, grid_class, must_contain, start_m, end_m, cards):
     s, e = grid_inner_bounds(htmltext, grid_class, must_contain)
     return htmltext[:s] + f"\n      {block}\n    " + htmltext[e:]
 
+def is_v3(htmltext):
+    """V3 화면인지 (V3 전용 스타일 파일을 쓰는지로 판별)"""
+    return 'href="assets/v3.css"' in htmltext
+
 def main():
     xml = fetch_rss()
     posts = parse(xml)
     if len(posts) < 5:
         raise SystemExit(f"[중단] 글이 너무 적음({len(posts)}) — 피드 이상, 기존 데이터 유지")
 
-    # A. blog-posts.js
     blog_js = "window.GG_BLOG = " + json.dumps(posts, ensure_ascii=False) + ";\n"
-    (ROOT / "데이터/blog-posts.js").write_text(blog_js, encoding="utf-8")
     ver = hashlib.md5(blog_js.encode("utf-8")).hexdigest()[:8]
+    # 먼저 모두 만들어 두고 마지막에 한꺼번에 쓴다 (중간에 멈춰도 일부만 바뀌는 일이 없게)
+    pages = {n: (ROOT / n).read_text(encoding="utf-8")
+             for n in ("index.html", "자료실.html", "제품상세.html", "시공사례.html")}
 
-    # B. index.html 홈 카드 4개
-    ip = ROOT / "index.html"; t = ip.read_text(encoding="utf-8")
-    t = update_cards(t, "card-grid", POST_ANCHOR, "<!-- BLOG:HOME:START -->", "<!-- BLOG:HOME:END -->",
-                     [home_card(p) for p in posts[:4]])
-    ip.write_text(t, encoding="utf-8")
+    # A. index.html 홈 카드 4개 (V3 는 건너뜀)
+    if not is_v3(pages["index.html"]):
+        pages["index.html"] = update_cards(
+            pages["index.html"], "card-grid", POST_ANCHOR, "<!-- BLOG:HOME:START -->", "<!-- BLOG:HOME:END -->",
+            [home_card(p) for p in posts[:4]])
 
-    # C. 자료실.html 카드 3개
-    lp = ROOT / "자료실.html"; t = lp.read_text(encoding="utf-8")
-    phs = ["", "ph2", "ph3"]
-    t = update_cards(t, "blog-grid", POST_ANCHOR, "<!-- BLOG:LIBRARY:START -->", "<!-- BLOG:LIBRARY:END -->",
-                     [lib_card(p, phs[i]) for i, p in enumerate(posts[:3])])
-    lp.write_text(t, encoding="utf-8")
+    # B. 자료실.html 카드 3개 (V3 는 건너뜀)
+    if not is_v3(pages["자료실.html"]):
+        phs = ["", "ph2", "ph3"]
+        pages["자료실.html"] = update_cards(
+            pages["자료실.html"], "blog-grid", POST_ANCHOR, "<!-- BLOG:LIBRARY:START -->", "<!-- BLOG:LIBRARY:END -->",
+            [lib_card(p, phs[i]) for i, p in enumerate(posts[:3])])
 
-    # D. 제품상세.html 캐시 버전(?v=) → 내용 해시
-    pp = ROOT / "제품상세.html"; t = pp.read_text(encoding="utf-8")
-    t2 = re.sub(r"(blog-posts\.js\?v=)[^\"']*", r"\g<1>" + ver, t)
-    pp.write_text(t2, encoding="utf-8")
+    # C. 캐시 버전(?v=) → 내용 해시 (버전 표시가 있는 화면만 바뀐다)
+    for n in pages:
+        pages[n] = re.sub(r"(blog-posts\.js\?v=)[^\"']*", r"\g<1>" + ver, pages[n])
+
+    # D. 쓰기
+    (ROOT / "데이터/blog-posts.js").write_text(blog_js, encoding="utf-8")
+    for n, t in pages.items():
+        (ROOT / n).write_text(t, encoding="utf-8")
 
     print(f"동기화 완료: 글 {len(posts)}개, 최신 {ymd(posts[0]['date'])} '{trunc(posts[0]['title'],20)}', ver={ver}")
 

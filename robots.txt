@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /%EA%B4%80%EB%A6%AC%EC%9E%90.html
+Disallow: /%EB%AC%B8%EC%9D%98%EA%B4%80%EB%A6%AC.html
 Sitemap: https://gongganlab.co.kr/sitemap.xml
