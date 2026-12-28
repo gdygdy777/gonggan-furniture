@@ -246,10 +246,18 @@ body{background:var(--wash)}
     e.preventDefault();
     var er = $('lg-err'), go = $('lg-go'); er.classList.remove('on'); go.disabled = true; go.textContent = '확인하는 중…';
     fetch(SUPA + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({email: $('lg-id').value.trim(), password: $('lg-pw').value})})
-      .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
+      .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, st: r.status, j: j}; }, function(){ return {ok: false, st: r.status, j: {}}; }); })
       .then(function(x){
         $('lg-pw').value = ''; go.disabled = false; go.textContent = '로그인';
-        if (!x.ok || !x.j.access_token) { er.textContent = '이메일이나 비밀번호가 맞지 않습니다'; er.classList.add('on'); return; }
+        if (!x.ok || !x.j.access_token) {
+          /* 왜 안 되는지 구분해서 알려 준다: 전부 "비밀번호가 맞지 않습니다"로만 나오면 원인을 찾을 수 없다 */
+          var c = x.j.error_code || '';
+          er.textContent = c === 'email_not_confirmed' ? '이 계정은 이메일 확인이 끝나지 않았습니다. Supabase 계정 화면에서 확인 처리가 필요합니다'
+            : x.st === 429 || /rate_limit/.test(c) ? '로그인을 너무 여러 번 시도했습니다. 몇 분 뒤 다시 해보세요'
+            : c === 'invalid_credentials' ? '이메일이나 비밀번호가 맞지 않습니다. 이메일 앞뒤 빈칸, 대소문자, 한/영 키를 확인하세요'
+            : x.st >= 500 ? '로그인 서버가 응답하지 않습니다. 잠시 뒤 다시 해보세요'
+            : '로그인하지 못했습니다 (' + (c || x.st) + ')';
+          er.classList.add('on'); return; }
         sessionStorage.setItem('v3_admin', JSON.stringify({t: x.j.access_token, exp: Date.now() + (x.j.expires_in || 3600) * 1000 - 60000}));
         armExpiry(); $('login').hidden = true; return loadLive();
       }).catch(function(){ go.disabled = false; go.textContent = '로그인'; er.textContent = '연결하지 못했습니다. 잠시 뒤 다시 해보세요'; er.classList.add('on'); });
