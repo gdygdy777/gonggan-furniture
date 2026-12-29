@@ -114,8 +114,8 @@ body{background:var(--wash)}
   <div class="mode" id="mode"></div>
   <form class="det" id="login" style="position:static;margin:0 0 20px" hidden>
     <h2>관리자 로그인</h2>
-    <p class="cap" style="font-size:14px;color:var(--sub);margin-top:4px">지금 사이트의 관리자와 같은 계정입니다. 로그인하면 실제 문의가 보입니다.</p>
-    <div class="fld"><label for="lg-id">이메일</label><input class="inp" id="lg-id" type="email" autocomplete="username"></div>
+    <p class="cap" style="font-size:14px;color:var(--sub);margin-top:4px">가격 관리 화면에서 쓰던 아이디와 비밀번호 그대로입니다. 로그인하면 실제 문의가 보입니다.</p>
+    <div class="fld"><label for="lg-id">아이디</label><input class="inp" id="lg-id" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required></div>
     <div class="fld"><label for="lg-pw">비밀번호</label><input class="inp" id="lg-pw" type="password" autocomplete="current-password"></div>
     <p class="err" id="lg-err" style="margin-top:10px"></p>
     <div class="acts"><button class="btn" type="submit" id="lg-go">로그인</button></div>
@@ -240,12 +240,38 @@ body{background:var(--wash)}
     });
   }
   function signOut(msg){ try { sessionStorage.removeItem('v3_admin'); } catch (e) {} LIVE = false; L = DEMO.L; PT = DEMO.PT; TODAY = new Date(2026, 10, 30); cur = null; $('det').hidden = true; $('det').innerHTML = ''; clearTimeout(expT); mode(); draw(); drawPt(); loadSvc(); if (msg) toast(msg); }
+  /* 사진 여러 장을 압축 파일 하나로 묶는다. 사진은 이미 압축돼 있어 다시 줄이지 않고 그대로 담는다(바깥 도구 없이 이 화면 안에서 만든다) */
+  function zipStore(fs){
+    var T = zipStore.T; if (!T) { T = zipStore.T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; } }
+    function crc(u){ var c = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) c = T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+    function hd(len){ var b = new ArrayBuffer(len); return {b: b, v: new DataView(b)}; }
+    var enc = new TextEncoder(), now = new Date(), dt = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), tm = (now.getHours() << 11) | (now.getMinutes() << 5);
+    return Promise.all(fs.map(function(f){ return f.blob.arrayBuffer(); })).then(function(bufs){
+      var parts = [], cen = [], off = 0;
+      bufs.forEach(function(ab, i){
+        var u = new Uint8Array(ab), nm = enc.encode(fs[i].name), c = crc(u), h = hd(30), v = h.v;
+        v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true); v.setUint16(10, tm, true); v.setUint16(12, dt, true);
+        v.setUint32(14, c, true); v.setUint32(18, u.length, true); v.setUint32(22, u.length, true); v.setUint16(26, nm.length, true); v.setUint16(28, 0, true);
+        parts.push(h.b, nm, u);
+        var g = hd(46), w = g.v;
+        w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true); w.setUint16(10, 0, true); w.setUint16(12, tm, true); w.setUint16(14, dt, true);
+        w.setUint32(16, c, true); w.setUint32(20, u.length, true); w.setUint32(24, u.length, true); w.setUint16(28, nm.length, true); w.setUint32(42, off, true);
+        cen.push(g.b, nm); off += 30 + nm.length + u.length;
+      });
+      var cl = cen.reduce(function(s, x){ return s + (x.byteLength); }, 0), e = hd(22), z = e.v;
+      z.setUint32(0, 0x06054b50, true); z.setUint16(8, fs.length, true); z.setUint16(10, fs.length, true); z.setUint32(12, cl, true); z.setUint32(16, off, true);
+      return new Blob(parts.concat(cen, [e.b]), {type: 'application/zip'});
+    });
+  }
   function removePhotos(paths){ return paths.length ? api('DELETE', '/storage/v1/object/lead-photos', {prefixes: paths}).catch(function(){}) : Promise.resolve(); }
   $('authBtn').addEventListener('click', function(){ if (LIVE) signOut('로그아웃했습니다'); else { $('login').hidden = !$('login').hidden; if (!$('login').hidden) $('lg-id').focus(); } });
+  /* 예전 관리자(가격 관리) 화면은 @ 없는 아이디를 받고, 실제 로그인은 정해진 계정 하나로 했다. 같은 아이디가 여기서도 통하게 한다.
+     이메일 모양(@ 있음)으로 넣으면 그 계정으로 로그인한다. 맞는지는 비밀번호로 서버가 가린다. */
+  function loginEmail(v){ v = String(v || '').trim(); return v.indexOf('@') > -1 ? v : 'gdygdy777@gmail.com'; }
   $('login').addEventListener('submit', function(e){
     e.preventDefault();
     var er = $('lg-err'), go = $('lg-go'); er.classList.remove('on'); go.disabled = true; go.textContent = '확인하는 중…';
-    fetch(SUPA + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({email: $('lg-id').value.trim(), password: $('lg-pw').value})})
+    fetch(SUPA + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({email: loginEmail($('lg-id').value), password: $('lg-pw').value})})
       .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, st: r.status, j: j}; }, function(){ return {ok: false, st: r.status, j: {}}; }); })
       .then(function(x){
         $('lg-pw').value = ''; go.disabled = false; go.textContent = '로그인';
@@ -254,7 +280,7 @@ body{background:var(--wash)}
           var c = x.j.error_code || '';
           er.textContent = c === 'email_not_confirmed' ? '이 계정은 이메일 확인이 끝나지 않았습니다. Supabase 계정 화면에서 확인 처리가 필요합니다'
             : x.st === 429 || /rate_limit/.test(c) ? '로그인을 너무 여러 번 시도했습니다. 몇 분 뒤 다시 해보세요'
-            : c === 'invalid_credentials' ? '이메일이나 비밀번호가 맞지 않습니다. 이메일 앞뒤 빈칸, 대소문자, 한/영 키를 확인하세요'
+            : c === 'invalid_credentials' ? '아이디나 비밀번호가 맞지 않습니다. 대소문자와 한/영 키를 확인하세요'
             : x.st >= 500 ? '로그인 서버가 응답하지 않습니다. 잠시 뒤 다시 해보세요'
             : '로그인하지 못했습니다 (' + (c || x.st) + ')';
           er.classList.add('on'); return; }
@@ -337,7 +363,7 @@ body{background:var(--wash)}
       '<dl class="sum">' + rows.map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
       /* 휴대폰에서 바로 연락할 수 있게: 번호를 외우거나 옮겨 적지 않아도 된다 */
       (/^01[0-9-]+$/.test(l.phone) ? '<div class="cp" style="margin-top:12px;grid-template-columns:repeat(3,1fr)"><a class="btn-line" href="tel:' + l.phone.replace(/-/g, '') + '">전화 걸기</a><a class="btn-line" href="sms:' + l.phone.replace(/-/g, '') + '">문자 보내기</a><button class="btn-line" id="d-cpn" type="button">번호 복사</button></div>' : '') +
-      (LIVE && l.paths && l.paths.length ? '<div class="phs" id="d-ph"></div>' : '') +
+      (LIVE && l.paths && l.paths.length ? '<div class="phs" id="d-ph"></div>' + (l.paths.length > 1 ? '<button class="btn-line" id="d-dl" type="button" style="width:100%;height:44px;font-size:14px;margin-top:8px">사진 ' + l.paths.length + '장 한 번에 받기</button>' : '') : '') +
       '<div class="fld"><label for="d-st">진행 상태</label><select class="sel" id="d-st" style="width:100%;height:46px">' + ST.map(function(s, i){ return '<option value="' + i + '"' + (i === l.st ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
       (l.type === '종합 인테리어' ? '<div class="fld"><label for="d-pt">연결할 업체</label><select class="sel" id="d-pt" style="width:100%;height:46px"' + (l.share ? '' : ' disabled') + '><option value="">' + (l.share ? '고르지 않음' : '전달 동의가 없어 연결할 수 없습니다') + '</option>' +
         PT.map(function(x){ var hit = x.works.some(function(w){ return l.body.indexOf(w) > -1; }); return '<option value="' + esc(x.name) + '"' + (x.ok ? '' : ' disabled') + (x.name === l.partner ? ' selected' : '') + '>' + esc(x.name) + ' (' + esc(x.works.join(', ')) + ')' + (hit ? ' — 공사 맞음' : '') + (x.ok ? '' : ' — 약속 전') + '</option>'; }).join('') + '</select></div>' +
@@ -354,6 +380,26 @@ body{background:var(--wash)}
         var a = document.createElement('a'); a.href = SUPA + '/storage/v1' + j.signedURL; a.target = '_blank'; a.rel = 'noopener';
         var im = document.createElement('img'); im.src = a.href; im.alt = '고객 사진 ' + (i + 1); im.loading = 'lazy'; a.appendChild(im); box.appendChild(a);
       }).catch(function(){});
+    });
+    if ($('d-dl')) $('d-dl').addEventListener('click', function(){
+      var b = this, label = b.textContent, base = (l.name || '고객').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 20) + '_' + l.at;
+      b.disabled = true; b.textContent = '사진을 모으는 중…';
+      Promise.all(l.paths.map(function(pth, i){
+        return fetch(SUPA + '/storage/v1/object/authenticated/lead-photos/' + pth, {headers: {apikey: KEY, Authorization: 'Bearer ' + tok()}}).then(function(r){
+          if (r.ok) return r;
+          /* 안 되면 화면에 사진을 띄울 때 쓰는 방식(잠깐 열리는 주소)으로 한 번 더 */
+          return api('POST', '/storage/v1/object/sign/lead-photos/' + pth, {expiresIn: 600}).then(function(j){ return fetch(SUPA + '/storage/v1' + j.signedURL); });
+        }).then(function(r){
+          if (!r.ok) throw new Error(String(r.status));
+          return r.blob().then(function(bl){ var ext = (pth.match(/\.([a-z0-9]{2,5})$/i) || [0, (bl.type.split('/')[1] || 'jpg')])[1].toLowerCase(); return {name: base + '_' + (i + 1) + '.' + ext, blob: bl}; });
+        });
+      })).then(function(fs){
+        /* 휴대폰: 공유 창으로 넘겨 사진첩에 한 번에 저장. 컴퓨터: 압축 파일 하나로 */
+        var files = fs.map(function(f){ return new File([f.blob], f.name, {type: f.blob.type || 'image/jpeg'}); });
+        if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files: files}))
+          return navigator.share({files: files}).catch(function(e){ if (e && e.name !== 'AbortError') throw e; });
+        return zipStore(fs).then(function(z){ var u = URL.createObjectURL(z), x = document.createElement('a'); x.href = u; x.download = base + '_사진.zip'; document.body.appendChild(x); x.click(); x.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 30000); toast('압축 파일로 받았습니다'); });
+      }).catch(function(e){ toast('사진을 받지 못했습니다 (' + (e && e.message || '오류') + ')'); }).then(function(){ b.disabled = false; b.textContent = label; });
     });
     d.querySelector('.cl').addEventListener('click', function(){ cur = null; d.hidden = true; draw(); });
     if ($('d-pt')) $('d-pt').addEventListener('change', function(){ this.dataset.touched = '1'; });
