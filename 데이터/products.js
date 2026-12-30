@@ -1621,6 +1621,16 @@ window.GG_PRODUCTS = [
   "img": "img/수전/f_eterno_ek6001.webp"
  },
  {
+  "id": "faucet-에떼르노ek6009nbm",
+  "cat": "faucet",
+  "grade": "일반",
+  "brand": "에떼르노",
+  "model": "EK-6009NBM (필터·폭포)",
+  "name": "에떼르노 EK-6009NBM 필터 폭포 수전",
+  "addPrice": 80000,
+  "img": "img/수전/f_eterno_ek6009nbm.webp"
+ },
+ {
   "id": "faucet-msys한샘360l4way",
   "cat": "faucet",
   "grade": "일반",
