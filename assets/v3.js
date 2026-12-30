@@ -35,7 +35,7 @@
       '<nav class="gnb" aria-label="주요 메뉴"><a' + on('home') + ' href="index.html">홈</a><a' + on('interior') + ' href="종합인테리어.html">종합 인테리어</a><a' + on('services') + ' href="서비스.html">서비스</a><a' + on('price') + ' href="씽크대견적.html">씽크대 견적</a><a' + on('cases') + ' href="시공이야기.html">시공 사례</a><a' + on('guide') + ' href="고객안내.html">고객 안내</a></nav>' +
       '<span class="sp"></span>' +
       '<a class="i only-pc" href="' + TEL + '">' + ico('phone') + '<span>' + PHONE + '</span></a>' +
-      '<a class="ask" href="상담문의.html">견적 상담</a>' +
+      '<a class="ask" href="#" data-kakao>카톡 상담</a>' +
       '<a class="menu" href="#" aria-label="전체 메뉴">' + ico('menu') + '</a></div>';
     B.insertBefore(top, B.firstChild);
   }
@@ -64,8 +64,8 @@
     tab.innerHTML = '<div class="tab-in">' +
       '<a' + on('home') + ' href="index.html">' + ico('home') + '홈</a>' +
       '<a' + on('cases') + ' href="시공이야기.html">' + ico('photo') + '시공 사례</a>' +
-      '<a class="fab" href="상담문의.html"><span class="bub">간편 견적</span><span class="circle">' + ico('edit') + '</span>견적 상담</a>' +
-      '<a href="#" data-kakao>' + ico('chat') + '톡상담</a>' +
+      '<a class="fab" href="#" data-kakao><span class="bub">사진 보내기</span><span class="circle">' + ico('chat') + '</span>카톡 상담</a>' +
+      '<a' + on('price') + ' href="씽크대견적.html">' + ico('edit') + '견적 보기</a>' +
       '<a href="' + TEL + '">' + ico('phone') + '전화상담</a></div>';
     B.appendChild(tab);
   }
@@ -85,7 +85,7 @@
     '<h3>부분 시공</h3><div class="ml">' + links('part') + '</div>' +
     '<h3>둘러보기</h3><div class="ml"><a href="씽크대견적.html"><span>씽크대 견적 (제품 · 가격)</span>' + ico('chev') + '</a><a href="내견적.html"><span>내 견적</span>' + ico('chev') + '</a><a href="시공이야기.html"><span>시공 사례</span>' + ico('chev') + '</a><a href="시공사례.html"><span>시공 이야기 (블로그)</span>' + ico('chev') + '</a><a href="서비스.html"><span>전체 서비스</span>' + ico('chev') + '</a><a href="sink-finder.html"><span>싱크볼 찾기</span>' + ico('chev') + '</a><a href="고객안내.html"><span>고객 안내 · 자주 묻는 질문</span>' + ico('chev') + '</a></div>' +
     '<h3>시공하시는 분</h3><div class="ml"><a href="교육.html"><span>시공 기술 교육</span>' + ico('chev') + '</a><a href="자료실.html"><span>자료실</span>' + ico('chev') + '</a><a href="제휴업체.html"><span>제휴 시공 업체 신청</span>' + ico('chev') + '</a></div>' +
-    '<div class="mc"><a class="btn-line" href="' + TEL + '">전화 상담</a><a class="btn" style="height:48px;font-size:15px" href="상담문의.html">견적 상담</a></div></div>';
+    '<div class="mc"><a class="btn-line" href="' + TEL + '">전화 상담</a><a class="btn" style="height:48px;font-size:15px" href="#" data-kakao>카카오톡 상담</a></div></div>';
   B.appendChild(ov);
   document.querySelectorAll('[data-kakao], a[aria-label="카카오톡 상담"]').forEach(function (k) { k.href = KAKAO; k.target = '_blank'; k.rel = 'noopener'; });
   document.querySelectorAll('.menu').forEach(function (m) {

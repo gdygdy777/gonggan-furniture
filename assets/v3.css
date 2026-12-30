@@ -728,3 +728,15 @@ picture{display:contents}
 
 /* 아이폰은 글자가 16px 보다 작은 입력칸을 누르면 화면을 멋대로 확대한다 */
 @media (max-width:1023px){ select.sel,input.inp,textarea.inp{font-size:16px !important} }
+
+/* ── 2026-12-29: 문의는 카카오톡으로만 · 견적 품목에 연마 광택과 UV 코팅 ── */
+.ask-h{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin-top:32px}
+.ask-tips{margin-top:10px}
+.svc-ph{margin-top:14px;aspect-ratio:4/3;border-radius:var(--r-m);overflow:hidden;background:var(--wash)}
+.svc-ph img,.svc-ph picture{display:block;width:100%;height:100%;object-fit:cover}
+.svc-t{font-size:20px;font-weight:700;letter-spacing:-0.03em;margin-top:16px}
+.svc-s{font-size:15px;color:var(--body);margin:4px 0 16px}
+.svc-acts{display:grid;gap:8px;margin-top:16px}
+@media (min-width:1024px){ #svc{max-width:560px} }
+.srch[hidden],.sortbar[hidden],.pgrid[hidden],.inc[hidden],.fchips[hidden],#svc[hidden]{display:none}
+.pg-h[hidden]{display:none}

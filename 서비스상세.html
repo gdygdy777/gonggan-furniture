@@ -37,7 +37,7 @@
 <div class="cta-bar"><div class="cta-bar-in">
   <a class="sq" href="tel:01087268288" aria-label="전화 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 6a2 2 0 0 1 2-2z"/></svg></a>
   <a class="sq" href="#" aria-label="카카오톡 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5h14v11H10l-5 4z"/></svg></a>
-  <a class="btn" id="ask" href="상담문의.html">견적 상담 시작하기</a>
+  <a class="btn" id="ask" href="상담문의.html">카카오톡으로 상담하기</a>
 </div></div>
 
 <script src="데이터/stories.js"></script>
@@ -91,7 +91,7 @@
     '<div><section class="d-sec"><h2>' + (CAB ? '예상 금액' : '가격 안내') + '</h2>' + (CAB ? cabBox() : '<div class="pbox">' +
       (s.price ? '<b>' + s.price.main + '</b><p>' + s.price.note + '</p>' + (s.price.link ? '<a href="' + s.price.link[1] + '">' + s.price.link[0] + '</a>' : '')
                : '<b>상담 후 안내</b><p>현장 크기와 구성에 따라 달라져 사진과 치수를 본 뒤 알려드립니다.</p>') +
-      '</div>') + '<div class="d-acts"><a class="btn" href="' + ask + '">견적 상담 시작하기</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></section></div></div>';
+      '</div>') + '<div class="d-acts"><a class="btn" href="' + ask + '">카카오톡으로 상담하기</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></section></div></div>';
 
   if (cases.length) {
     h += '<section class="d-sec"><h2>' + (k || s.name) + ' 시공 사례 ' + total + '건</h2><div class="cgrid" style="margin-top:0">' + cases.map(function(x){
