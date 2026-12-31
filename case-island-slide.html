@@ -60,7 +60,7 @@
 <div class="cta-bar"><div class="cta-bar-in">
   <a class="sq" href="tel:01087268288" aria-label="전화 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 6a2 2 0 0 1 2-2z"/></svg></a>
   <a class="sq" href="#" aria-label="카카오톡 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5h14v11H10l-5 4z"/></svg></a>
-  <a class="btn" id="ask" href="상담문의.html">이 시공 견적 문의</a>
+  <a class="btn" id="ask" href="#" data-kakao>카카오톡으로 문의하기</a>
 </div></div>
 
 <script src="데이터/stories.js"></script>
@@ -80,8 +80,6 @@
   }
   var svc = v3ServiceOf(s), svcName = (V3_SERVICES.filter(function(x){ return x.id === svc; })[0] || {}).name;
   var R = '';
-  var ask = '상담문의.html?type=' + svc + '&from=' + encodeURIComponent(s.id);
-  document.getElementById('ask').href = ask;
   document.title = s.title + ' | 시공 사례 | 공간가구연구소';
   (function(){
     var url = own ? v3Abs(v3CaseUrl(s.id)) : v3Abs('사례상세.html', '?id=' + encodeURIComponent(s.id));
@@ -99,7 +97,7 @@
     '<div class="d-side"><div class="d-body"><a class="kind" href="서비스상세.html?id=' + svc + '">' + svcName + '</a><h1>' + s.title + '</h1><p class="sub">' + s.sub + '</p>' +
     '<p class="lead">' + s.lead + '</p><div class="tx">' + s.body.map(function(p){ return '<p>' + p + '</p>'; }).join('') + '</div>' +
     '<div class="tgs">' + s.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
-    '<div class="d-acts"><a class="btn" href="' + ask + '">이 시공 견적 문의</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></div></div></div>';
+    '<div class="d-acts"><a class="btn" href="#" data-kakao>카카오톡으로 문의하기</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></div></div></div>';
 
   if (s.ba) {
     h += '<section class="d-sec"><h2>시공 전과 후</h2><div class="cmp" id="cmp" style="max-width:640px">' +

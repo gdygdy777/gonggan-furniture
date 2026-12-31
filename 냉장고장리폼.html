@@ -68,7 +68,7 @@
 <div class="cta-bar"><div class="cta-bar-in">
   <a class="sq" href="tel:01087268288" aria-label="전화 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 6a2 2 0 0 1 2-2z"/></svg></a>
   <a class="sq" href="#" aria-label="카카오톡 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5h14v11H10l-5 4z"/></svg></a>
-  <a class="btn" id="ask" href="상담문의.html">사진 보내고 상담하기</a>
+  <a class="btn" id="ask" href="#" data-kakao>카카오톡으로 문의하기</a>
 </div></div>
 
 <script src="데이터/stories.js"></script>
@@ -90,8 +90,6 @@
     tabs.querySelectorAll('.chip').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.id === cur.id); });
     if (!document.body.dataset.keepTitle) document.title = cur.name + ' | 공간가구연구소';   /* 실제 사이트에서는 검색용 제목을 그대로 둔다 */
     var cs = cur.cases.map(function(id){ return ST.filter(function(s){ return s.id === id; })[0]; }).filter(Boolean);
-    var ask = '상담문의.html?rf=' + cur.id;
-    document.getElementById('ask').href = ask;
     pane.innerHTML =
       (cs[0] ? '<div class="s-hero" style="margin-top:0"><img src="' + R + cs[0].thumb + '" alt="' + cur.name + ' 시공 사례"></div>' : '') +
       '<div class="s-two"><div><div class="d-body"><h2 class="t">' + cur.name + '</h2><p class="sub">' + cur.sub + '</p><p class="lead">' + cur.intro + '</p>' +
@@ -99,7 +97,7 @@
       '<div><section class="d-sec"><h2>리폼이 맞을까, 새로 짜야 할까</h2><div class="yn"><div><b>이럴 때는 리폼</b><ul class="apl">' + li(cur.yes) + '</ul></div>' +
       '<div class="n"><b>이럴 때는 새로 제작</b><ul class="apl">' + li(cur.no) + '</ul><a href="' + cur.noLink[1] + '">' + cur.noLink[0] + '</a></div></div>' +
       '<p class="care-note">가격은 상태와 범위에 따라 달라 사진을 본 뒤 안내합니다.</p>' +
-      '<div class="d-acts"><a class="btn" href="' + ask + '">사진 보내고 상담하기</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></section></div></div>' +
+      '<div class="d-acts"><a class="btn" href="#" data-kakao>카카오톡으로 문의하기</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></section></div></div>' +
       '<section class="d-sec"><h2>진행 순서</h2><ol class="steps">' + cur.steps.map(function(s){ return '<li><b>' + s[0] + '</b><span>' + s[1] + '</span></li>'; }).join('') + '</ol></section>' +
       (cs.length ? '<section class="d-sec"><h2>' + cur.name.replace(' 리폼', '') + ' 시공 사례</h2><div class="cgrid" style="margin-top:0">' + cs.map(function(x){
         return '<a class="ccard" href="' + v3CaseUrl(x.id) + '"><div class="ph"><img src="' + R + x.thumb + '" alt="" loading="lazy"><span class="tag">' + x.group + '</span></div><div class="bd"><b>' + x.title + '</b></div></a>';

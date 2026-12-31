@@ -51,7 +51,7 @@
   if (!B.classList.contains('flow') && !document.querySelector('.ft')) {
     var ft = document.createElement('footer');
     ft.className = 'ft';
-    ft.innerHTML = '<div class="ft-in"><nav aria-label="안내"><a href="고객안내.html">고객 안내</a><a href="종합인테리어.html">종합 인테리어 문의</a><a href="교육.html">시공 기술 교육</a><a href="자료실.html">자료실</a><a href="제휴업체.html">제휴 업체 신청</a><a href="이용약관.html">이용약관</a><a href="개인정보처리방침.html">개인정보처리방침</a></nav>' +
+    ft.innerHTML = '<div class="ft-in"><nav aria-label="안내"><a href="고객안내.html">고객 안내</a><a href="종합인테리어.html">종합 인테리어</a><a href="교육.html">시공 기술 교육</a><a href="자료실.html">자료실</a><a href="제휴업체.html">제휴 업체 안내</a><a href="이용약관.html">이용약관</a><a href="개인정보처리방침.html">개인정보처리방침</a></nav>' +
       '<b>공간가구연구소</b><br>대표 ' + (BIZ.owner || '[대표자 이름]') + ' · 사업자등록번호 ' + (BIZ.regno || '[사업자등록번호]') + (BIZ.addr ? '<br>주소 ' + BIZ.addr : '') +
       '<br>전화 ' + PHONE + ' · 이메일 gongganfurniture@naver.com<br>© 2026 공간가구연구소</div>';
     B.appendChild(ft);
@@ -74,7 +74,7 @@
   var S = (window.V3_SERVICES || []).filter(function (s) { return s.on; });
   function links(g) {
     return S.filter(function (s) { return s.group === g; }).map(function (s) {
-      return '<a href="' + (s.id === 'interior' ? '종합인테리어.html' : '서비스상세.html?id=' + s.id) + '"><span>' + (s.id === 'interior' ? '종합 인테리어 문의' : s.name) + '</span>' + ico('chev') + '</a>';
+      return '<a href="' + (s.id === 'interior' ? '종합인테리어.html' : '서비스상세.html?id=' + s.id) + '"><span>' + (s.id === 'interior' ? '종합 인테리어' : s.name) + '</span>' + ico('chev') + '</a>';
     }).join('');
   }
   var ov = document.createElement('div');
@@ -84,10 +84,12 @@
     '<h3>주방 · 가구 시공</h3><div class="ml">' + links('core') + '</div>' +
     '<h3>부분 시공</h3><div class="ml">' + links('part') + '</div>' +
     '<h3>둘러보기</h3><div class="ml"><a href="씽크대견적.html"><span>씽크대 견적 (제품 · 가격)</span>' + ico('chev') + '</a><a href="내견적.html"><span>내 견적</span>' + ico('chev') + '</a><a href="시공이야기.html"><span>시공 사례</span>' + ico('chev') + '</a><a href="시공사례.html"><span>시공 이야기 (블로그)</span>' + ico('chev') + '</a><a href="서비스.html"><span>전체 서비스</span>' + ico('chev') + '</a><a href="sink-finder.html"><span>싱크볼 찾기</span>' + ico('chev') + '</a><a href="고객안내.html"><span>고객 안내 · 자주 묻는 질문</span>' + ico('chev') + '</a></div>' +
-    '<h3>시공하시는 분</h3><div class="ml"><a href="교육.html"><span>시공 기술 교육</span>' + ico('chev') + '</a><a href="자료실.html"><span>자료실</span>' + ico('chev') + '</a><a href="제휴업체.html"><span>제휴 시공 업체 신청</span>' + ico('chev') + '</a></div>' +
-    '<div class="mc"><a class="btn-line" href="' + TEL + '">전화 상담</a><a class="btn" style="height:48px;font-size:15px" href="#" data-kakao>카카오톡 상담</a></div></div>';
+    '<h3>시공하시는 분</h3><div class="ml"><a href="교육.html"><span>시공 기술 교육</span>' + ico('chev') + '</a><a href="자료실.html"><span>자료실</span>' + ico('chev') + '</a><a href="제휴업체.html"><span>제휴 시공 업체 안내</span>' + ico('chev') + '</a></div>' +
+    '<div class="mc"><a class="btn-line" href="' + TEL + '">전화 상담</a><a class="btn" style="height:48px;font-size:15px" href="#" data-kakao>카카오톡 문의하기</a></div></div>';
   B.appendChild(ov);
   document.querySelectorAll('[data-kakao], a[aria-label="카카오톡 상담"]').forEach(function (k) { k.href = KAKAO; k.target = '_blank'; k.rel = 'noopener'; });
+  /* 화면 스크립트가 나중에 그린 버튼(data-kakao)도 같은 주소로 — 누르는 순간 붙인다 */
+  document.addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('a[data-kakao]'); if (k) { k.href = KAKAO; k.target = '_blank'; k.rel = 'noopener'; } }, true);
   document.querySelectorAll('.menu').forEach(function (m) {
     m.addEventListener('click', function (e) { e.preventDefault(); opener = m; ov.classList.add('on'); history.pushState({menu:1}, ''); ov.querySelector('button').focus(); });
   });

@@ -36,7 +36,7 @@
 
 <div class="cta-bar" id="bar"><div class="cta-bar-in tot">
   <div class="tt"><span>예상 합계</span><b id="total"></b></div>
-  <a class="btn" href="상담문의.html?cart=1">이 견적으로 카카오톡 상담</a>
+  <a class="btn" href="상담문의.html?cart=1">이 견적으로 카카오톡 문의하기</a>
 </div></div>
 
 <script src="데이터/products.js"></script>
@@ -64,7 +64,7 @@
     }).join('') +
       '<div class="est-total"><div class="amt"><span>예상 합계 (' + n + '개)</span><b>' + won(v3Cart.total()) + '</b></div>' +
       '<p>제품과 고르신 구성의 금액을 더한 것입니다. 현장 상태에 따라 달라질 수 있어 최종 금액은 실측 후 정합니다.</p></div>' +
-      '<a class="btn only-pc" style="margin-top:12px" href="상담문의.html?cart=1">이 견적으로 카카오톡 상담</a><a class="btn-line" style="margin-top:8px" href="씽크대견적.html">제품 더 담기</a>';
+      '<a class="btn only-pc" style="margin-top:12px" href="상담문의.html?cart=1">이 견적으로 카카오톡 문의하기</a><a class="btn-line" style="margin-top:8px" href="씽크대견적.html">제품 더 담기</a>';
     document.getElementById('total').textContent = won(v3Cart.total());
     el.querySelectorAll('.rm').forEach(function(b){ b.addEventListener('click', function(){ v3Cart.removeAt(+b.dataset.i); draw(); }); });
   }

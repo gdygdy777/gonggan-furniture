@@ -68,7 +68,7 @@
 <div class="cta-bar"><div class="cta-bar-in">
   <a class="sq" href="tel:01087268288" aria-label="전화 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M6.500 4h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 6a2 2 0 0 1 2-2z"/></svg></a>
   <a class="sq" href="#" aria-label="카카오톡 상담"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5h14v11H10l-5 4z"/></svg></a>
-  <a class="btn" id="ask" href="상담문의.html">카카오톡으로 문의</a>
+  <a class="btn" id="ask" href="상담문의.html">카카오톡으로 문의하기</a>
 </div></div>
 
 <script src="데이터/products.js"></script>
@@ -128,7 +128,7 @@
     h += '<div class="s-two"><div><div class="d-body"><h2 class="t">' + cur.name + '</h2><p class="sub">' + cur.sub + '</p><p class="lead">' + cur.intro + '</p>' +
       '<dl class="pts">' + cur.points.map(function(p){ return '<div><dt>' + p[0] + '</dt><dd>' + p[1] + '</dd></div>'; }).join('') + '</dl></div></div>' +
       '<div><section class="d-sec"><h2>가격 안내</h2>' + priceBox() +
-      '<div class="d-acts"><a class="btn" data-ask href="상담문의.html">카카오톡으로 문의</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></section></div></div>' +
+      '<div class="d-acts"><a class="btn" data-ask href="상담문의.html">카카오톡으로 문의하기</a><a class="btn-line" href="tel:01087268288">전화 상담 010-8726-8288</a></div></section></div></div>' +
       '<div class="care-two"><section class="d-sec"><h2>작업 순서</h2><ol class="steps">' + cur.steps.map(function(s){ return '<li><b>' + s + '</b></li>'; }).join('') + '</ol></section>' +
       '<section class="d-sec"><h2>이런 상판에 합니다</h2><ul class="apl">' + cur.applies.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul>' +
       '<p class="care-note">' + cur.note + '</p></section></div>';
